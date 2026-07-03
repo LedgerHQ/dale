@@ -91,7 +91,7 @@ class DefaultAPDUsResponse(Response):
         if self.code == 0x9000:
             result = "SUCCESS"
         else:
-            result = f"ERROR ({hex(self.code)} - UNKNOWN')"
+            result = f"ERROR ({hex(self.code)} - 'UNKNOWN')"
         return "\n".join([
             super().__str__(),
             summary(self.summary),
@@ -113,12 +113,17 @@ class GetVersionResponse(DefaultAPDUsResponse):
     def __init__(self, data):
         super().__init__(data)
         self.summary = "Name and version of the currently started application"
-        self.format, remaining_apdu = l_digest(data)
-        self.name_length, self.name, remaining_apdu = lv_digest(remaining_apdu)
-        self.version_length, self.version, remaining_apdu = lv_digest(remaining_apdu)
-        self.flags_length, self.flags, _ = lv_digest(remaining_apdu)
+        # Only a success carries the name and version, before the status word
+        self.has_payload = self.code == 0x9000 and len(self.data) > 0
+        if self.has_payload:
+            self.format, remaining_apdu = l_digest(self.data)
+            self.name_length, self.name, remaining_apdu = lv_digest(remaining_apdu)
+            self.version_length, self.version, remaining_apdu = lv_digest(remaining_apdu)
+            self.flags_length, self.flags, _ = lv_digest(remaining_apdu)
 
     def __str__(self):
+        if not self.has_payload:
+            return super().__str__()
         return "\n".join([
             super().__str__(),
             item_str(1, "Format", self.format),
@@ -162,7 +167,7 @@ class OpenApplicationCommand(DefaultAPDUsCommand):
         super().__init__(data)
         self.summary = "Request application opening from Dashboard"
         self.name_length = data[4]
-        self.name = data[4:]
+        self.name = data[5:5 + self.name_length]
 
     @property
     def next(self):

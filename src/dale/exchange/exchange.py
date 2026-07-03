@@ -118,6 +118,20 @@ class PayloadEncoding(IntEnum):
     BASE_64_URL = 0x01
 
 
+BASE_64_URL_ALPHABET = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+
+
+# urlsafe_b64decode silently skips the characters outside the base64url alphabet, but the Exchange app rejects such
+# payloads (for example a "." prefix fails with DESERIALIZATION_FAILED)
+def base_64_url_warnings(payload: bytes) -> List[str]:
+    invalid = [f"{chr(byte)!r} at offset {offset}"
+               for offset, byte in enumerate(payload.rstrip(b"=")) if byte not in BASE_64_URL_ALPHABET]
+    if not invalid:
+        return []
+    more = f" and {len(invalid) - 3} more" if len(invalid) > 3 else ""
+    return [title(2, f"/!\\ Not valid base64url, ignored for this decoding: {', '.join(invalid[:3])}{more}")]
+
+
 class SignatureComputation(IntEnum):
     BINARY_ENCODED_PAYLOAD = 0x00
     DOT_PREFIXED_BASE_64_URL = 0x01
@@ -476,12 +490,15 @@ class ProcessTransactionCommand(ExchangeCommand):
     def decode_pb(self):
         self.urlsafe_decoded = None
         self.decoded = None
+        self.payload_warnings: List[str] = []
+        self.decode_error: Optional[str] = None
         # Global try catch in case urlsafe_b64decode or PB throws
         try:
             if self.format_int == int(PayloadEncoding.BYTES_ARRAY):
                 self.urlsafe_decoded = self.payload
                 self.decoded = NewTransactionResponse.FromString(self.urlsafe_decoded)
             elif self.format_int == int(PayloadEncoding.BASE_64_URL):
+                self.payload_warnings = base_64_url_warnings(self.payload)
                 # Add sufficient padding to decode
                 self.urlsafe_decoded = urlsafe_b64decode(self.payload + b'==')
                 if self.is_swap:
@@ -490,8 +507,8 @@ class ProcessTransactionCommand(ExchangeCommand):
                     self.decoded = NewSellResponse.FromString(self.urlsafe_decoded)
                 elif self.is_fund:
                     self.decoded = NewFundResponse.FromString(self.urlsafe_decoded)
-        except Exception:
-            pass
+        except Exception as e:
+            self.decode_error = f"{type(e).__name__}: {e}"
 
     @property
     def summary_str(self) -> str:
@@ -586,7 +603,7 @@ class ProcessTransactionCommand(ExchangeCommand):
                 ]
         else:
             ret = [
-                title(3, "FAILED to decode payload"),
+                title(3, "FAILED to decode payload" + (f": {self.decode_error}" if self.decode_error else "")),
             ]
         return ret
 
@@ -615,9 +632,12 @@ class ProcessTransactionCommand(ExchangeCommand):
             strings += [
                 item_str(1, "Transaction length", self.tx_len),
                 item_str(1, "Transaction raw", self.payload.hex()),
-                item_str(1, "Urlsafe b64 decoded", self.urlsafe_decoded.hex()),
-                title(2, "Transaction details:"),
+                *self.payload_warnings,
             ]
+            # None when the base64 decoding failed
+            if self.urlsafe_decoded is not None:
+                strings.append(item_str(1, "Urlsafe b64 decoded", self.urlsafe_decoded.hex()))
+            strings.append(title(2, "Transaction details:"))
 
             # PB content
             strings += self.decoded_pb

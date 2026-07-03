@@ -1,6 +1,7 @@
 *egg
 *egg-info
-__pychache__
+__pycache__/
+.pytest_cache/
 *pyc
 *~
 build/

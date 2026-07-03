@@ -19,6 +19,16 @@ jobs:
     - name: Flake8 lint Python code
       run: flake8
 
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+    - name: Clone
+      uses: actions/checkout@v3
+    - run: pip install .[tests]
+    - name: Run tests
+      run: pytest
+
   mypy:
     name: Type checking
     runs-on: ubuntu-latest

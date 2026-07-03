@@ -7,8 +7,8 @@ team, who own the log format.
 Source, copied on 2026-11-30 from ledger-live `develop` at commit 3904c5abb08f92e4a4b451cbbf9c60f1b353364d:
 https://github.com/LedgerHQ/ledger-live/blob/3904c5abb08f92e4a4b451cbbf9c60f1b353364d/apps/web-tools/src/pages/logsviewer.tsx
 
-Do not add DALE-specific parsing here. When Ledger Live logs stop parsing, copy the latest upstream code again and
-update the commit above. Each function below names the upstream code it comes from.
+Do not add DALE-specific parsing here. When DALE stops reading recent Ledger Live logs, copy the latest upstream code
+again and update the commit above. Each function below names the upstream code it comes from.
 """
 
 import json

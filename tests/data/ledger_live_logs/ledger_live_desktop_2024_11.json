@@ -1,0 +1,104 @@
+[
+  {
+    "date": "2024-11-29T08:00:00.007Z",
+    "pname": "electron-renderer",
+    "type": "action",
+    "id": "1",
+    "message": "⚛️  FETCH_SETTINGS"
+  },
+  {
+    "date": "2024-11-29T08:00:00.014Z",
+    "pname": "electron-internal",
+    "type": "hw",
+    "id": "2",
+    "message": "Starting an exchange"
+  },
+  {
+    "date": "2024-11-29T08:00:00.021Z",
+    "pname": "electron-internal",
+    "type": "apdu",
+    "id": "3",
+    "message": "=> b001000000",
+    "data": {
+      "channel": 26251,
+      "packetSize": 64
+    }
+  },
+  {
+    "date": "2024-11-29T08:00:00.028Z",
+    "pname": "electron-internal",
+    "type": "apdu",
+    "id": "4",
+    "message": "<= 0105424f4c4f5305312e362e319000",
+    "data": {
+      "channel": 26251,
+      "packetSize": 64
+    }
+  },
+  {
+    "date": "2024-11-29T08:00:00.035Z",
+    "pname": "electron-internal",
+    "type": "hw",
+    "id": "2",
+    "message": "Starting an exchange"
+  },
+  {
+    "date": "2024-11-29T08:00:00.042Z",
+    "pname": "electron-internal",
+    "type": "apdu",
+    "id": "3",
+    "message": "=> e0d800000845786368616e6765",
+    "data": {
+      "channel": 26251,
+      "packetSize": 64
+    }
+  },
+  {
+    "date": "2024-11-29T08:00:00.049Z",
+    "pname": "electron-internal",
+    "type": "apdu",
+    "id": "4",
+    "message": "<= 9000",
+    "data": {
+      "channel": 26251,
+      "packetSize": 64
+    }
+  },
+  {
+    "date": "2024-11-29T08:00:00.056Z",
+    "pname": "electron-internal",
+    "type": "hw",
+    "id": "2",
+    "message": "Starting an exchange"
+  },
+  {
+    "date": "2024-11-29T08:00:00.063Z",
+    "pname": "electron-internal",
+    "type": "apdu",
+    "id": "3",
+    "message": "=> e003000000",
+    "data": {
+      "channel": 26251,
+      "packetSize": 64
+    }
+  },
+  {
+    "date": "2024-11-29T08:00:00.070Z",
+    "pname": "electron-internal",
+    "type": "apdu",
+    "id": "4",
+    "message": "<= 4142434445464748494a9000",
+    "data": {
+      "channel": 26251,
+      "packetSize": 64
+    }
+  },
+  {
+    "date": "2024-11-29T08:00:00.077Z",
+    "pname": "electron-renderer",
+    "level": "info",
+    "message": "exportLogsMeta",
+    "env": {},
+    "accountsIds": []
+  }
+]

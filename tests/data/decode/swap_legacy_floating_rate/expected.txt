@@ -1,0 +1,126 @@
+========================================================================================================================
+=> e003010000
+EXCHANGE APDU | Instruction: 0x03 (START_NEW_TRANSACTION) - Rate: 0x01 (FLOATING) - Flow: 0x00 (SWAP) - Extension: 0x00 (P2_NONE)
+Starting a new transaction
+------------------------------------------------------------------------------------------------------------------------
+<= 434d54434757464258439000
+SUCCESS
+    Transaction ID: b'CMTCGWFBXC'
+========================================================================================================================
+=> e004010046044e616d6504a5c26e973273b605d36bfc0ad80ce3d93b35185c4a194e230bdc1b44f215ad6b5d59e0cb9bd99c05c47eb7f2edde60948886829e8332bd8c45b180ac8b3eb6a1
+EXCHANGE APDU | Instruction: 0x04 (SET_PARTNER_KEY) - Rate: 0x01 (FLOATING) - Flow: 0x00 (SWAP) - Extension: 0x00 (P2_NONE)
+Partner credentials
+
+    Partner name length: 4
+    Partner name: b'Name'
+    Partner public_key: 04a5c26e973273b605d36bfc0ad80ce3d93b35185c4a194e230bdc1b44f215ad6b5d59e0cb9bd99c05c47eb7f2edde60948886829e8332bd8c45b180ac8b3eb6a1
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0050100483046022100eb8312e2ac2a7b7db97b11bebbca911af95ce475967cbc586a7ad2f694ced67802210093945e3e23ad010289d7971ea4da7f220f63a866ff365e7c695054458684edfe
+EXCHANGE APDU | Instruction: 0x05 (CHECK_PARTNER) - Rate: 0x01 (FLOATING) - Flow: 0x00 (SWAP) - Extension: 0x00 (P2_NONE)
+Partner credentials signed by the Ledger key
+
+    Signature: 3046022100eb8312e2ac2a7b7db97b11bebbca911af95ce475967cbc586a7ad2f694ced67802210093945e3e23ad010289d7971ea4da7f220f63a866ff365e7c695054458684edfe
+    (Valid signature of the partner credentials by the Ledger TEST key)
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0060100adaa0a2a3078643639324362313334363236324635383444313742344234373039353435303166363731356138321a2a3078446164373739313044624446644537363466433231464344344537344437316242414341364438442a2a6263317171746c396a6c7277637233667366636a6a3264753770753666636761786c35647377327679673a0345544842034254434a08013fc3a717fb500052040bebc2005a0a434d54434757464258430164
+EXCHANGE APDU | Instruction: 0x06 (PROCESS_TRANSACTION_RESPONSE) - Rate: 0x01 (FLOATING) - Flow: 0x00 (SWAP) - Extension: 0x00 (P2_NONE)
+Transaction & fees proposed by the partner
+
+    Transaction length: 170
+    Transaction raw: 0a2a3078643639324362313334363236324635383444313742344234373039353435303166363731356138321a2a3078446164373739313044624446644537363466433231464344344537344437316242414341364438442a2a6263317171746c396a6c7277637233667366636a6a3264753770753666636761786c35647377327679673a0345544842034254434a08013fc3a717fb500052040bebc2005a0a434d5443475746425843
+    Urlsafe b64 decoded: 0a2a3078643639324362313334363236324635383444313742344234373039353435303166363731356138321a2a3078446164373739313044624446644537363466433231464344344537344437316242414341364438442a2a6263317171746c396a6c7277637233667366636a6a3264753770753666636761786c35647377327679673a0345544842034254434a08013fc3a717fb500052040bebc2005a0a434d5443475746425843
+        Transaction details:
+        payin_address: 0xd692Cb1346262F584D17B4B470954501f6715a82
+        payin_extra_id: 
+        payin_extra_data: 
+        refund_address: 0xDad77910DbDFdE764fC21FCD4E74D71bBACA6D8D
+        refund_extra_id: 
+        payout_address: bc1qqtl9jlrwcr3fsfcjj2du7pu6fcgaxl5dsw2vyg
+        payout_extra_id: 
+        currency_from: ETH
+        currency_to: BTC
+        amount_to_provider: 013fc3a717fb5000
+            as int: 90005640000000000
+        amount_to_wallet: 0bebc200
+            as int: 200000000
+        device_transaction_id: CMTCGWFBXC
+        device_transaction_id_ng: 
+    Fees length: 1
+    Fees: 64
+        as int: 100
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e007010047304502205f5ecaa0d18f5acbb0c36fcb7519e0fe740ed541f6d50b74add73189c3fb8c3e0221009b3e9da8b64151c367a9d1a78678bc350abf9edef4f82f52f2627cd1b099f72a
+EXCHANGE APDU | Instruction: 0x07 (CHECK_TRANSACTION_SIGNATURE) - Rate: 0x01 (FLOATING) - Flow: 0x00 (SWAP) - Extension: 0x00 (P2_NONE)
+Signature by the partner of the proposed transaction
+
+    Signature: 304502205f5ecaa0d18f5acbb0c36fcb7519e0fe740ed541f6d50b74add73189c3fb8c3e0221009b3e9da8b64151c367a9d1a78678bc350abf9edef4f82f52f2627cd1b099f72a
+    (Valid signature of the transaction by the partner key)
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e00801006c0d0342544307426974636f696e003045022031e7ae1a432a7b22a9820dee70b85486b7db2be367f28d064487d9c1d9bcf502022100e8c025f0ce921cc7b75ce8136689de04a53efd3b25e86a1f82d10446b80900d01602058000005480000000800000000000000000000000
+EXCHANGE APDU | Instruction: 0x08 (CHECK_PAYOUT_ADDRESS) - Rate: 0x01 (FLOATING) - Flow: 0x00 (SWAP) - Extension: 0x00 (P2_NONE)
+Configuration for TO currency
+
+    Coin configuration length: 13
+    Coin configuration: 0342544307426974636f696e00
+        Ticker length: 3
+        Ticker: BTC
+        Application name length: 7
+        Application name: Bitcoin
+        Subconfiguration length: 0
+
+    Coin configuration signature header: 48
+    Coin configuration signature length: 69
+    Coin configuration signature: 022031e7ae1a432a7b22a9820dee70b85486b7db2be367f28d064487d9c1d9bcf502022100e8c025f0ce921cc7b75ce8136689de04a53efd3b25e86a1f82d10446b80900d0
+    (Valid signature of the coin configuration by the Ledger TEST key)
+
+    Raw derivation path length: 22
+    Raw derivation path: 02058000005480000000800000000000000000000000
+        Bitcoin like format header: 2
+        Unpacked derivation path element number: 5
+        Unpacked derivation path: m/84'/0'/0'/0/0
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e00901007d200345544808457468657265756d120345544812000000000000000103455448123044022005981b6f9b25f2124931aa2d6009cbb6a47e2a35b36ac31986baa0466bdcac3d02207da248500e106461a999dc9acdb53708e70f5e143744e47be686e0ae012164a415058000002c8000003c800000000000000000000000
+EXCHANGE APDU | Instruction: 0x09 (CHECK_REFUND_ADDRESS_AND_DISPLAY) - Rate: 0x01 (FLOATING) - Flow: 0x00 (SWAP) - Extension: 0x00 (P2_NONE)
+Configuration for FROM currency. Start UI display if success.
+
+    Coin configuration length: 32
+    Coin configuration: 0345544808457468657265756d12034554481200000000000000010345544812
+        Ticker length: 3
+        Ticker: ETH
+        Application name length: 8
+        Application name: Ethereum
+        Subconfiguration length: 18
+            Raw subconfiguration: b'\x03ETH\x12\x00\x00\x00\x00\x00\x00\x00\x01\x03ETH\x12'
+            Subticker length: 3
+            Subticker: ETH
+            Subconfiguration coefficient: 18
+
+    Coin configuration signature header: 48
+    Coin configuration signature length: 68
+    Coin configuration signature: 022005981b6f9b25f2124931aa2d6009cbb6a47e2a35b36ac31986baa0466bdcac3d02207da248500e106461a999dc9acdb53708e70f5e143744e47be686e0ae012164a4
+    (Valid signature of the coin configuration by the Ledger TEST key)
+
+    Raw derivation path length: 21
+    Raw derivation path: 058000002c8000003c800000000000000000000000
+        Unpacked derivation path element number: 5
+        Unpacked derivation path: m/44'/60'/0'/0/0
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+=============================================
+Finished.

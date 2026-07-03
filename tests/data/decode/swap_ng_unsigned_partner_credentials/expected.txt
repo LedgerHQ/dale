@@ -1,0 +1,32 @@
+========================================================================================================================
+=> e003000300
+EXCHANGE APDU | Instruction: 0x03 (START_NEW_TRANSACTION) - Rate: 0x00 (FIXED) - Flow: 0x03 (SWAP_NG) - Extension: 0x00 (P2_NONE)
+Starting a new transaction
+------------------------------------------------------------------------------------------------------------------------
+<= a0c1f0fe0bef9594c8123ffae9f1ae3b827a4f17d5d305ce13451f8790f0aa319000
+SUCCESS
+    Transaction ID: a0c1f0fe0bef9594c8123ffae9f1ae3b827a4f17d5d305ce13451f8790f0aa31
+========================================================================================================================
+=> e00400034a07706172746e657201041a725aaa0633541791f487a4217c0244afe3303e9d4caeb7ee835a25c58cec0d6fb7eba0e5142dc0eed752ba61f278a219b6a74e0d93b0731b75c129ea8c37e6
+EXCHANGE APDU | Instruction: 0x04 (SET_PARTNER_KEY) - Rate: 0x00 (FIXED) - Flow: 0x03 (SWAP_NG) - Extension: 0x00 (P2_NONE)
+Partner credentials
+
+    Partner name length: 7
+    Partner name: b'partner'
+    Partner curve: 0x01 (SECP256R1)
+    Partner public_key: 041a725aaa0633541791f487a4217c0244afe3303e9d4caeb7ee835a25c58cec0d6fb7eba0e5142dc0eed752ba61f278a219b6a74e0d93b0731b75c129ea8c37e6
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0050003483046022100fa377b80cdce24e380975953e87cc6a2bf2e8ce085ad0607e44f1108f116c78c022100a5532316f1c3aa92d3775a531c3cfc0f2150b7f48e941ae5c8d9df6de67aaf2c
+EXCHANGE APDU | Instruction: 0x05 (CHECK_PARTNER) - Rate: 0x00 (FIXED) - Flow: 0x03 (SWAP_NG) - Extension: 0x00 (P2_NONE)
+Partner credentials signed by the Ledger key
+
+    Signature: 3046022100fa377b80cdce24e380975953e87cc6a2bf2e8ce085ad0607e44f1108f116c78c022100a5532316f1c3aa92d3775a531c3cfc0f2150b7f48e941ae5c8d9df6de67aaf2c
+    (/!\ This is NOT a valid signature of the partner credentials)
+------------------------------------------------------------------------------------------------------------------------
+<= 9d1a
+ERROR (0x9d1a - 'SIGN_VERIFICATION_FAIL')
+=============================================
+Finished.

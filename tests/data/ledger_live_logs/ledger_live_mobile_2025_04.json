@@ -1,0 +1,68 @@
+[
+  {
+    "type": "walletsync",
+    "id": "5",
+    "date": "2025-04-30T10:00:00.077Z",
+    "message": "loop"
+  },
+  {
+    "type": "ble-verbose",
+    "id": "4",
+    "date": "2025-04-30T10:00:00.070Z",
+    "message": "received frame"
+  },
+  {
+    "type": "apdu",
+    "id": "3",
+    "date": "2025-04-30T10:00:00.063Z",
+    "message": "<= 4142434445464748494a9000"
+  },
+  {
+    "type": "apdu",
+    "id": "2",
+    "date": "2025-04-30T10:00:00.056Z",
+    "message": "=> e003000000"
+  },
+  {
+    "type": "ble-verbose",
+    "id": "4",
+    "date": "2025-04-30T10:00:00.049Z",
+    "message": "received frame"
+  },
+  {
+    "type": "apdu",
+    "id": "3",
+    "date": "2025-04-30T10:00:00.042Z",
+    "message": "<= 9000"
+  },
+  {
+    "type": "apdu",
+    "id": "2",
+    "date": "2025-04-30T10:00:00.035Z",
+    "message": "=> e0d800000845786368616e6765"
+  },
+  {
+    "type": "ble-verbose",
+    "id": "4",
+    "date": "2025-04-30T10:00:00.028Z",
+    "message": "received frame"
+  },
+  {
+    "type": "apdu",
+    "id": "3",
+    "date": "2025-04-30T10:00:00.021Z",
+    "message": "<= 0105424f4c4f5305312e362e319000"
+  },
+  {
+    "type": "apdu",
+    "id": "2",
+    "date": "2025-04-30T10:00:00.014Z",
+    "message": "=> b001000000"
+  },
+  {
+    "type": "db",
+    "id": "1",
+    "date": "2025-04-30T10:00:00.007Z",
+    "message": "saving accounts..."
+  }
+]

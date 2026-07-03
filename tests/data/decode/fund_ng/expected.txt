@@ -1,0 +1,121 @@
+========================================================================================================================
+=> e003000500
+EXCHANGE APDU | Instruction: 0x03 (START_NEW_TRANSACTION) - Rate: 0x00 (FIXED) - Flow: 0x05 (FUND_NG) - Extension: 0x00 (P2_NONE)
+Starting a new transaction
+------------------------------------------------------------------------------------------------------------------------
+<= 8fd1eff081effaf3f296c9eef670baa1a7abef991f1e1aa06d92d672fa17918a9000
+SUCCESS
+    Transaction ID: 8fd1eff081effaf3f296c9eef670baa1a7abef991f1e1aa06d92d672fa17918a
+========================================================================================================================
+=> e00400054f0c44656661756c74206e616d65010411b41848df1030e07e22d4a1754df5811b0f50ca070ae0a62569e49b3373011a5083d195aa33f82eee09ea2902b8746f308d2a5afd8aaacf73b79f0c63b30694
+EXCHANGE APDU | Instruction: 0x04 (SET_PARTNER_KEY) - Rate: 0x00 (FIXED) - Flow: 0x05 (FUND_NG) - Extension: 0x00 (P2_NONE)
+Partner credentials
+
+    Partner name length: 12
+    Partner name: b'Default name'
+    Partner curve: 0x01 (SECP256R1)
+    Partner public_key: 0411b41848df1030e07e22d4a1754df5811b0f50ca070ae0a62569e49b3373011a5083d195aa33f82eee09ea2902b8746f308d2a5afd8aaacf73b79f0c63b30694
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e005000547304502203735ad4c2ad0fddfe0a5b319a14e80a20deffda351af7aa3849106d7356df608022100f0636e9f6ea1f9a4a42add2b84baaef9cebf618b267b253732f53dd7912ddc89
+EXCHANGE APDU | Instruction: 0x05 (CHECK_PARTNER) - Rate: 0x00 (FIXED) - Flow: 0x05 (FUND_NG) - Extension: 0x00 (P2_NONE)
+Partner credentials signed by the Ledger key
+
+    Signature: 304502203735ad4c2ad0fddfe0a5b319a14e80a20deffda351af7aa3849106d7356df608022100f0636e9f6ea1f9a4a42add2b84baaef9cebf618b267b253732f53dd7912ddc89
+    (Valid signature of the partner credentials by the Ledger TEST key)
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e00600059d0100984367684b6232346756326c6a6178494e54586b6759574e6a62335675644341774d426f445256524949674f596c6f41714b6a42345a4459354d6b4e694d544d304e6a49324d6b59314f4452454d5464434e4549304e7a41354e5451314d44466d4e6a63784e5745344d6a49676a394876384948762d7650796c736e75396e43366f61657237356b6648687167625a4c5763766f586b596f3d0164
+EXCHANGE APDU | Instruction: 0x06 (PROCESS_TRANSACTION_RESPONSE) - Rate: 0x00 (FIXED) - Flow: 0x05 (FUND_NG) - Extension: 0x00 (P2_NONE)
+Transaction & fees proposed by the partner
+
+    Transaction encoding: 0x01 (BASE_64_URL)
+    Transaction length: 152
+    Transaction raw: 4367684b6232346756326c6a6178494e54586b6759574e6a62335675644341774d426f445256524949674f596c6f41714b6a42345a4459354d6b4e694d544d304e6a49324d6b59314f4452454d5464434e4549304e7a41354e5451314d44466d4e6a63784e5745344d6a49676a394876384948762d7650796c736e75396e43366f61657237356b6648687167625a4c5763766f586b596f3d
+    Urlsafe b64 decoded: 0a084a6f6e205769636b120d4d79206163636f756e742030301a0345544822039896802a2a30786436393243623133343632363246353834443137423442343730393534353031663637313561383232208fd1eff081effaf3f296c9eef670baa1a7abef991f1e1aa06d92d672fa17918a
+        Transaction details:
+        user_id: Jon Wick
+        account_name: My account 00
+        in_currency: ETH
+        in_amount: 989680
+            as int: 10000000
+        in_address: 0xd692Cb1346262F584D17B4B470954501f6715a82
+        device_transaction_id: 8fd1eff081effaf3f296c9eef670baa1a7abef991f1e1aa06d92d672fa17918a
+    Fees length: 1
+    Fees: 64
+        as int: 100
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e007000542010169df1b2b2078101e0a70c01fca1bbccf1f27a60105145de7e1bd5546e3995dd73eb3dfd8a55d15153d420587776ab17b058d2d7ecd1936e0942e0cbd8b0ebea2
+EXCHANGE APDU | Instruction: 0x07 (CHECK_TRANSACTION_SIGNATURE) - Rate: 0x00 (FIXED) - Flow: 0x05 (FUND_NG) - Extension: 0x00 (P2_NONE)
+Signature by the partner of the proposed transaction
+
+    Signature computation: 0x01 (DOT_PREFIXED_BASE_64_URL)
+    Signature encoding: 0x01 (PLAIN_R_S)
+    Signature: 69df1b2b2078101e0a70c01fca1bbccf1f27a60105145de7e1bd5546e3995dd73eb3dfd8a55d15153d420587776ab17b058d2d7ecd1936e0942e0cbd8b0ebea2
+    (Valid signature of the transaction by the partner key)
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e00d00057e200345544808457468657265756d120345544812000000000000000103455448123045022070c5fa8a67e6b04d60ace932863bb787cc09081f4875e7d942b5b65ce8e440a2022100c11cf31ed71390d959f4d7ea40dc1cb98be1b550c4d07e20ea7e463d143b392c15058000002c8000003c800000000000000000000000
+EXCHANGE APDU | Instruction: 0x0d (CHECK_ASSET_IN_NO_DISPLAY) - Rate: 0x00 (FIXED) - Flow: 0x05 (FUND_NG) - Extension: 0x00 (P2_NONE)
+Configuration for TO currency
+
+    Coin configuration length: 32
+    Coin configuration: 0345544808457468657265756d12034554481200000000000000010345544812
+        Ticker length: 3
+        Ticker: ETH
+        Application name length: 8
+        Application name: Ethereum
+        Subconfiguration length: 18
+            Raw subconfiguration: b'\x03ETH\x12\x00\x00\x00\x00\x00\x00\x00\x01\x03ETH\x12'
+            Subticker length: 3
+            Subticker: ETH
+            Subconfiguration coefficient: 18
+
+    Coin configuration signature header: 48
+    Coin configuration signature length: 69
+    Coin configuration signature: 022070c5fa8a67e6b04d60ace932863bb787cc09081f4875e7d942b5b65ce8e440a2022100c11cf31ed71390d959f4d7ea40dc1cb98be1b550c4d07e20ea7e463d143b392c
+    (Valid signature of the coin configuration by the Ledger TEST key)
+
+    Raw derivation path length: 21
+    Raw derivation path: 058000002c8000003c800000000000000000000000
+        Unpacked derivation path element number: 5
+        Unpacked derivation path: m/44'/60'/0'/0/0
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e00f000500
+EXCHANGE APDU | Instruction: 0x0f (PROMPT_UI_DISPLAY) - Rate: 0x00 (FIXED) - Flow: 0x05 (FUND_NG) - Extension: 0x00 (P2_NONE)
+Request the UI display
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e00a000500
+EXCHANGE APDU | Instruction: 0x0a (START_SIGNING_TRANSACTION) - Rate: 0x00 (FIXED) - Flow: 0x05 (FUND_NG) - Extension: 0x00 (P2_NONE)
+Request the start of the paying coin application
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e004000036058000002c8000003c800000000000000000000000e080016494d692cb1346262f584d17b4b470954501f6715a828398968080018080
+------------------------------------------------------------------------------------------------------------------------
+<= 255618fbb2430ac6b89555d5a3ce2611dabde4d6fbe5201938c2d2db13693df7a70b39130cd15f9b94cdeff43ef2b5f6f48b18b3530da8f8acc8fda2d094c0cdb69000
+========================================================================================================================
+=> e002000300
+EXCHANGE APDU | Instruction: 0x02 (GET_VERSION) - Rate: 0x00 (FIXED) - Flow: 0x03 (SWAP_NG) - Extension: 0x00 (P2_NONE)
+------------------------------------------------------------------------------------------------------------------------
+<= 0404059000
+SUCCESS
+Version: 4.4.5
+=============================================
+Finished.
