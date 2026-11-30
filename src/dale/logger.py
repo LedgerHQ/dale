@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 
-import json
 import logging
 from argparse import ArgumentParser, RawTextHelpFormatter
 from pathlib import Path
+from typing import Optional
 
 from dale.base import Factory
 from dale.exchange import ExchangeFactory
 from dale.default_apdus import DefaultAPDUsFactory
+from dale.ledger_live_logs import extract_apdus, parse_logs
+from dale.legacy_ledger_live_logs import extract_legacy_apdus
 from dale.parser import DefaultAPDUParser
 
 
@@ -22,45 +24,26 @@ def init_parser() -> ArgumentParser:
     return parser
 
 
-# Extract APDU lines from a Ledger Live JSON log
-def _extract_apdus_from_json(text: str) -> list[str]:
-    apdus: list[str] = []
-    entries = json.loads(text)
-    dmk_logs = [
-        x
-        for x in entries
-        if x.get("type", "") == "live-dmk-tracer" or x.get("type", "") == "live-dmk-logger"
-    ]
-    for entry in dmk_logs:
-        if entry["message"] == "[sendApdu]":
-            apdus.append("=> " + entry["data"]["data"]["apdu"]["hex"][len("0x"):])
-        elif entry["message"] == "Received APDU Response":
-            data = entry["data"]["data"]["response"]["data"]["hex"][len("0x"):]
-            status_code = entry["data"]["data"]["response"]["statusCode"]["hex"][len("0x"):]
-            apdus.append("<= " + data + status_code)
-    return apdus
-
-
-# Extract APDU lines from a raw text file
-def _extract_apdus_from_raw(text: str) -> list[str]:
-    return text.splitlines(keepends=True)
-
-
-# Detect if the input text is a Ledger Live JSON log
-def _is_json_input(text: str) -> bool:
+# Return the APDU lines of a Ledger Live log, or None if the input is not a Ledger Live log.
+# The parsing is a copy of the Ledger Live LogsViewer, see ledger_live_logs.py.
+def _extract_apdus_from_ledger_live_logs(text: str) -> Optional[list[str]]:
     try:
-        json.loads(text)
-        return True
-    except (json.JSONDecodeError, ValueError):
-        return False
+        logs = parse_logs(text)
+    except ValueError:
+        return None
+    apdus = extract_apdus(logs).splitlines()
+    if not apdus:
+        # Mid-2025 logs, which the LogsViewer no longer reads. Only tried when the LogsViewer code finds no APDU, so it
+        # cannot change the output for recent logs.
+        apdus = extract_legacy_apdus(logs)
+    return apdus
 
 
 # Core processing: takes raw file content as text, returns the decoded APDU output as a string
 def process_text(text: str, reverse: bool = False) -> str:
-    if _is_json_input(text):
-        apdus = _extract_apdus_from_json(text)
-    else:
-        apdus = _extract_apdus_from_raw(text)
+    apdus = _extract_apdus_from_ledger_live_logs(text)
+    if apdus is None:
+        apdus = text.splitlines(keepends=True)
 
     if reverse:
         apdus.reverse()
@@ -92,11 +75,11 @@ def main():
     print(process_text(text, reverse=args.reverse))
 
 
-# Return extracted APDU lines if input is JSON, empty string otherwise (for web intermediate display)
+# Return extracted APDU lines if input is a Ledger Live log, empty string otherwise (for web intermediate display)
 def extract_apdus_web(text: str, reverse: bool = False) -> str:
-    if not _is_json_input(text):
+    apdus = _extract_apdus_from_ledger_live_logs(text)
+    if apdus is None:
         return ''
-    apdus = _extract_apdus_from_json(text)
     if reverse:
         apdus.reverse()
     return '\n'.join(apdus)
