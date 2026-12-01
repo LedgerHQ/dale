@@ -42,6 +42,14 @@ def default_ins_to_text(cla: int, ins: int) -> str:
     return instruction_map.get((cla, ins), "UNKNOWN_INSTRUCTION")
 
 
+def text_str(raw: bytes) -> str:
+    """The text between quotes, or its hex when it is not UTF-8"""
+    try:
+        return f"'{raw.decode()}'"
+    except UnicodeDecodeError:
+        return f"{raw.hex()} (not UTF-8)"
+
+
 class DefaultAPDUsFactory(Factory):
 
     def is_recognized(self, data: bytes, hint_chaining: bool) -> Tuple[bool, bool]:
@@ -57,6 +65,10 @@ class DefaultAPDUsFactory(Factory):
         ins = data[1]
         if (cla, ins) == DefaultClaIns.DEFAULT_APDU_INS_GET_VERSION:
             return GetVersionCommand(data)
+        if (cla, ins) == DefaultClaIns.DEFAULT_APDU_INS_GET_SEED_COOKIE:
+            return GetSeedCookieCommand(data)
+        if (cla, ins) == DefaultClaIns.DEFAULT_APDU_INS_STACK_CONSUMPTION:
+            return StackConsumptionCommand(data)
         if (cla, ins) == DefaultClaIns.DEFAULT_APDU_INS_APPLICATION_EXIT:
             return ExitApplicationCommand(data)
         if (cla, ins) == DefaultClaIns.DEFAULT_APDU_INS_APPLICATION_OPEN:
@@ -128,12 +140,44 @@ class GetVersionResponse(DefaultAPDUsResponse):
             super().__str__(),
             item_str(1, "Format", self.format),
             item_str(1, "Name length", self.name_length),
-            item_str(1, "Name", f"'{self.name.decode()}'"),
+            item_str(1, "Name", text_str(self.name)),
             item_str(1, "Version length", self.version_length),
-            item_str(1, "Version", f"'{self.version.decode()}'"),
+            item_str(1, "Version", text_str(self.version)),
             item_str(1, "flags length", self.flags_length),
             item_str(1, "flags", self.flags),
         ])
+
+
+class GetSeedCookieCommand(DefaultAPDUsCommand):
+    def __init__(self, data: bytes):
+        super().__init__(data)
+        self.summary = "Request the seed cookie, a value derived from the seed"
+
+    @property
+    def next(self):
+        return GetSeedCookieResponse
+
+
+class GetSeedCookieResponse(DefaultAPDUsResponse):
+    def __init__(self, data):
+        super().__init__(data)
+        self.summary = "Seed cookie, given only when the PIN is validated"
+
+
+class StackConsumptionCommand(DefaultAPDUsCommand):
+    def __init__(self, data: bytes):
+        super().__init__(data)
+        self.summary = "Request the stack consumption, only on debug builds"
+
+    @property
+    def next(self):
+        return StackConsumptionResponse
+
+
+class StackConsumptionResponse(DefaultAPDUsResponse):
+    def __init__(self, data):
+        super().__init__(data)
+        self.summary = "Stack consumption"
 
 
 class ExitApplicationCommand(DefaultAPDUsCommand):
@@ -177,7 +221,7 @@ class OpenApplicationCommand(DefaultAPDUsCommand):
         return "\n".join([
             super().__str__(),
             item_str(1, "Name length", self.name_length),
-            item_str(1, "Name", f"'{self.name.decode()}'"),
+            item_str(1, "Name", text_str(self.name)),
         ])
 
 

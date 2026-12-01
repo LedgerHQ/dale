@@ -1,7 +1,6 @@
-import struct
 from enum import IntEnum
 from base64 import urlsafe_b64decode
-from typing import Optional, List, Tuple
+from typing import Any, Callable, NamedTuple, Optional, List, Tuple
 from ecdsa import curves
 from ecdsa.curves import Curve
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
@@ -120,16 +119,72 @@ class PayloadEncoding(IntEnum):
 
 BASE_64_URL_ALPHABET = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 
+# The Exchange app decodes base64url payloads with base64_decode() in app-exchange src/base64.c. DALE decodes them the
+# same way, to show the bytes that the device parsed:
+# - '/' gives the same value as '_' (63)
+# - any other character outside the base64url alphabet, '+' and '=' included, gives the invalid value 64: the device
+#   does not skip it, and it changes the decoded bytes
+# - at most two '=' are removed from the end
+DEVICE_BASE_64_VALUES = {**{char: value for value, char in enumerate(BASE_64_URL_ALPHABET)}, ord("/"): 63}
+DEVICE_BASE_64_INVALID_VALUE = 64
+# Size of the buffer that receives the decoded payload, in deserialize_protobuf_payload() of src/process_transaction.c
+DEVICE_DECODED_MAX_SIZE = 512
 
-# urlsafe_b64decode silently skips the characters outside the base64url alphabet, but the Exchange app rejects such
-# payloads (for example a "." prefix fails with DESERIALIZATION_FAILED)
+
+def strip_device_padding(payload: bytes) -> bytes:
+    for _ in range(2):
+        if payload.endswith(b"="):
+            payload = payload[:-1]
+    return payload
+
+
+def device_base_64_url_decode(payload: bytes) -> bytes:
+    """Decodes like base64_decode() of the Exchange app. Raises ValueError where the Exchange app fails."""
+    if len(payload) % 4 == 1:
+        raise ValueError(f"{len(payload)} characters cannot be base64url (1 more than a multiple of 4)")
+    values = [DEVICE_BASE_64_VALUES.get(char, DEVICE_BASE_64_INVALID_VALUE) for char in strip_device_padding(payload)]
+    decoded = bytearray()
+    # Each group of 4 characters gives 3 bytes, a shorter last group gives 1 byte less than its length
+    for i in range(0, len(values), 4):
+        group = values[i:i + 4]
+        if len(group) > 1:
+            decoded.append((group[0] << 2 | group[1] >> 4) & 0xFF)
+        if len(group) > 2:
+            decoded.append((group[1] << 4 | group[2] >> 2) & 0xFF)
+        if len(group) > 3:
+            decoded.append((group[2] << 6 | group[3]) & 0xFF)
+    if not decoded:
+        raise ValueError("nothing to decode")
+    if len(decoded) > DEVICE_DECODED_MAX_SIZE:
+        raise ValueError(f"{len(decoded)} decoded bytes, over the {DEVICE_DECODED_MAX_SIZE} bytes of the Exchange app "
+                         "buffer")
+    return bytes(decoded)
+
+
+def lenient_base_64_url_decode(payload: bytes) -> bytes:
+    """Most likely meaning of a payload that is not valid base64url: '+' is read as '-' (standard base64 uses '+' where
+    base64url uses '-'), and the other invalid characters are removed. The Exchange app does not decode this way."""
+    cleaned = bytes(char for char in payload.replace(b"+", b"-") if char in DEVICE_BASE_64_VALUES)
+    if len(cleaned) % 4 == 1:
+        raise ValueError(f"{len(cleaned)} characters cannot be base64url (1 more than a multiple of 4)")
+    if not cleaned:
+        raise ValueError("nothing to decode")
+    return urlsafe_b64decode(cleaned + b"=" * (-len(cleaned) % 4))
+
+
 def base_64_url_warnings(payload: bytes) -> List[str]:
-    invalid = [f"{chr(byte)!r} at offset {offset}"
-               for offset, byte in enumerate(payload.rstrip(b"=")) if byte not in BASE_64_URL_ALPHABET]
+    invalid = [f"{chr(char)!r} at offset {offset}"
+               for offset, char in enumerate(strip_device_padding(payload)) if char not in DEVICE_BASE_64_VALUES]
     if not invalid:
         return []
     more = f" and {len(invalid) - 3} more" if len(invalid) > 3 else ""
-    return [title(2, f"/!\\ Not valid base64url, ignored for this decoding: {', '.join(invalid[:3])}{more}")]
+    return [title(2, f"/!\\ Not base64url, the Exchange app does not skip them: {', '.join(invalid[:3])}{more}")]
+
+
+class Decoding(NamedTuple):
+    data: Optional[bytes]  # The decoded bytes, None when the base64url decoding failed
+    message: Any  # The protobuf message, None when the decoding or the parsing failed
+    error: Optional[str]
 
 
 class SignatureComputation(IntEnum):
@@ -449,30 +504,54 @@ class ProcessTransactionCommand(ExchangeCommand):
 
         if not self.extension & Extension.P2_MORE:
             # Finished receiving, let's parse
-            if self.is_legacy:
-                self.tx_len = memory.reconstructed_data[0]
-                if self.is_swap:
-                    self.format_int = int(PayloadEncoding.BYTES_ARRAY)
-                else:
-                    self.format_int = int(PayloadEncoding.BASE_64_URL)
-                tx_offset = 1
-            else:
-                self.format_int = memory.reconstructed_data[0]
-                if self.format_int == int(PayloadEncoding.BYTES_ARRAY):
-                    self.format_str = f"0x{self.format_int:02x} (BYTES_ARRAY)"
-                elif self.format_int == int(PayloadEncoding.BASE_64_URL):
-                    self.format_str = f"0x{self.format_int:02x} (BASE_64_URL)"
-                else:
-                    self.format_str = f"0x{self.format_int:02x} (UNRECOGNIZED)"
-                self.tx_len = struct.unpack(">H", memory.reconstructed_data[1:3])[0]
-                tx_offset = 1 + 2
+            self.parse_error = self.parse(memory.reconstructed_data)
+            # The Exchange app rejects a truncated APDU with INCORRECT_COMMAND_DATA, before it keeps the transaction
+            memory.transaction = self.payload if self.parse_error is None else None
+            if self.parse_error is None:
+                self.decode_pb()
 
-            self.payload = memory.reconstructed_data[tx_offset:tx_offset + self.tx_len]
-            memory.transaction = self.payload
-            fees_offset = tx_offset + self.tx_len
-            self.fees_length = memory.reconstructed_data[fees_offset]
-            self.fees = memory.reconstructed_data[fees_offset + 1:fees_offset + 1 + self.fees_length]
-            self.decode_pb()
+    def parse(self, data: bytes) -> Optional[str]:
+        """Reads the encoding, the transaction and the fees. Returns why the data is too short, if it is."""
+        self.format_int: Optional[int] = None
+        self.format_str: Optional[str] = None
+        self.tx_len: Optional[int] = None
+        self.payload = b""
+        self.fees_length: Optional[int] = None
+        self.fees = b""
+        offset = 0
+        if self.is_legacy:
+            if self.is_swap:
+                self.format_int = int(PayloadEncoding.BYTES_ARRAY)
+            else:
+                self.format_int = int(PayloadEncoding.BASE_64_URL)
+        else:
+            if len(data) < 1:
+                return "no transaction encoding"
+            self.format_int = data[0]
+            if self.format_int == int(PayloadEncoding.BYTES_ARRAY):
+                self.format_str = f"0x{self.format_int:02x} (BYTES_ARRAY)"
+            elif self.format_int == int(PayloadEncoding.BASE_64_URL):
+                self.format_str = f"0x{self.format_int:02x} (BASE_64_URL)"
+            else:
+                self.format_str = f"0x{self.format_int:02x} (UNRECOGNIZED)"
+            offset = 1
+
+        tx_offset = offset + self.size_of_payload_length_field
+        if len(data) < tx_offset:
+            return "no transaction length"
+        self.tx_len = int.from_bytes(data[offset:tx_offset], "big")
+        self.payload = data[tx_offset:tx_offset + self.tx_len]
+        if len(self.payload) < self.tx_len:
+            return f"transaction length is {self.tx_len}, but only {len(self.payload)} bytes follow"
+
+        fees_offset = tx_offset + self.tx_len
+        if len(data) <= fees_offset:
+            return "no fees length"
+        self.fees_length = data[fees_offset]
+        self.fees = data[fees_offset + 1:fees_offset + 1 + self.fees_length]
+        if len(self.fees) < self.fees_length:
+            return f"fees length is {self.fees_length}, but only {len(self.fees)} bytes follow"
+        return None
 
     @property
     def size_of_payload_length_field(self) -> int:
@@ -488,27 +567,51 @@ class ProcessTransactionCommand(ExchangeCommand):
         return [title(3, f"/!\\ {field_name} is {actual_size} bytes, over spec max of {max_usable}")]
 
     def decode_pb(self):
-        self.urlsafe_decoded = None
-        self.decoded = None
         self.payload_warnings: List[str] = []
-        self.decode_error: Optional[str] = None
-        # Global try catch in case urlsafe_b64decode or PB throws
+        if self.format_int == int(PayloadEncoding.BASE_64_URL):
+            self.payload_warnings = base_64_url_warnings(self.payload)
+        self.decoding = self.decode(self.device_base_64_url_decode)
+        # When the payload is not valid base64url, also show what the partner most likely meant
+        self.lenient_decoding: Optional[Decoding] = None
+        if self.payload_warnings:
+            self.lenient_decoding = self.decode(lenient_base_64_url_decode)
+
+    def device_base_64_url_decode(self, payload: bytes) -> bytes:
+        # Checked by deserialize_protobuf_payload() in app-exchange src/process_transaction.c, before the decoding
+        if self.is_ng and payload.startswith(b"."):
+            raise ValueError("the Exchange app rejects an NG payload that starts with '.'")
+        return device_base_64_url_decode(payload)
+
+    def decode(self, base_64_url_decode: Callable[[bytes], bytes]) -> Decoding:
+        """Decodes the payload with the given base64url decoder if it is encoded, then parses it"""
+        data = None
         try:
             if self.format_int == int(PayloadEncoding.BYTES_ARRAY):
-                self.urlsafe_decoded = self.payload
-                self.decoded = NewTransactionResponse.FromString(self.urlsafe_decoded)
+                data = self.payload
             elif self.format_int == int(PayloadEncoding.BASE_64_URL):
-                self.payload_warnings = base_64_url_warnings(self.payload)
-                # Add sufficient padding to decode
-                self.urlsafe_decoded = urlsafe_b64decode(self.payload + b'==')
-                if self.is_swap:
-                    self.decoded = NewTransactionResponse.FromString(self.urlsafe_decoded)
-                elif self.is_sell:
-                    self.decoded = NewSellResponse.FromString(self.urlsafe_decoded)
-                elif self.is_fund:
-                    self.decoded = NewFundResponse.FromString(self.urlsafe_decoded)
-        except Exception as e:
-            self.decode_error = f"{type(e).__name__}: {e}"
+                data = base_64_url_decode(self.payload)
+            else:
+                raise ValueError(f"the Exchange app rejects the transaction encoding 0x{self.format_int:02x}")
+            return Decoding(data, self.parse_pb(data), None)
+        except ValueError as e:
+            return Decoding(data, None, str(e))
+
+    def parse_pb(self, data: bytes) -> Any:
+        """Parses the message of the flow, for both encodings, as deserialize_protobuf_payload() of app-exchange"""
+        message_type: Any
+        if self.is_swap:
+            message_type = NewTransactionResponse
+        elif self.is_sell:
+            message_type = NewSellResponse
+        elif self.is_fund:
+            message_type = NewFundResponse
+        else:
+            raise ValueError("unrecognized flow")
+        try:
+            return message_type.FromString(data)
+        except Exception:
+            # Not shown: the error text depends on the protobuf implementation
+            raise ValueError(f"not a valid {message_type.DESCRIPTOR.name} protobuf message") from None
 
     @property
     def summary_str(self) -> str:
@@ -519,93 +622,100 @@ class ProcessTransactionCommand(ExchangeCommand):
             suffix += ", expecting more APDU"
         return suffix
 
-    @property
-    def decoded_pb(self) -> List[str]:
-        if self.decoded is not None:
-            if self.is_swap:
-                ret = [
-                    item_str(2, "payin_address", self.decoded.payin_address),
-                    *self.spec_warning("NewTransactionResponse", "payin_address", self.decoded.payin_address),
-                    item_str(2, "payin_extra_id", self.decoded.payin_extra_id),
-                    *self.spec_warning("NewTransactionResponse", "payin_extra_id", self.decoded.payin_extra_id),
-                    item_str(2, "payin_extra_data", bytes_to_raw_str(self.decoded.payin_extra_data)),
-                    *self.spec_warning("NewTransactionResponse", "payin_extra_data", self.decoded.payin_extra_data),
-                ]
-                if self.decoded.payin_extra_id != "" and self.decoded.payin_extra_data != b'':
-                    ret += [title(3, "warning: using both payin_extra_id and payin_extra_data is not valid")]
-                if len(self.decoded.payin_extra_data) > 0:
-                    if len(self.decoded.payin_extra_data) != 33:
-                        ret += [title(3, "warning: payin_extra_data should be empty or 33 bytes")]
-                    else:
-                        ret += [item_str(3, "header", self.decoded.payin_extra_data[0])]
-                        ret += [item_str(3, "signature", bytes_to_raw_str(self.decoded.payin_extra_data[1:]))]
-                ret += [
-                    item_str(2, "refund_address", self.decoded.refund_address),
-                    *self.spec_warning("NewTransactionResponse", "refund_address", self.decoded.refund_address),
-                    item_str(2, "refund_extra_id", self.decoded.refund_extra_id),
-                    *self.spec_warning("NewTransactionResponse", "refund_extra_id", self.decoded.refund_extra_id),
-                    item_str(2, "payout_address", self.decoded.payout_address),
-                    *self.spec_warning("NewTransactionResponse", "payout_address", self.decoded.payout_address),
-                    item_str(2, "payout_extra_id", self.decoded.payout_extra_id),
-                    *self.spec_warning("NewTransactionResponse", "payout_extra_id", self.decoded.payout_extra_id),
-                    item_str(2, "currency_from", self.decoded.currency_from),
-                    *self.spec_warning("NewTransactionResponse", "currency_from", self.decoded.currency_from),
-                    item_str(2, "currency_to", self.decoded.currency_to),
-                    *self.spec_warning("NewTransactionResponse", "currency_to", self.decoded.currency_to),
-                    item_str(2, "amount_to_provider", bytes_to_raw_str(self.decoded.amount_to_provider)),
-                    *self.spec_warning("NewTransactionResponse", "amount_to_provider", self.decoded.amount_to_provider),
-                    item_str(3, "as int", int.from_bytes(self.decoded.amount_to_provider, 'big')),
-                    item_str(2, "amount_to_wallet", bytes_to_raw_str(self.decoded.amount_to_wallet)),
-                    *self.spec_warning("NewTransactionResponse", "amount_to_wallet", self.decoded.amount_to_wallet),
-                    item_str(3, "as int", int.from_bytes(self.decoded.amount_to_wallet, 'big')),
-                    item_str(2, "device_transaction_id", self.decoded.device_transaction_id),
-                    *self.spec_warning("NewTransactionResponse", "device_transaction_id",
-                                       self.decoded.device_transaction_id),
-                    item_str(2, "device_transaction_id_ng", bytes_to_raw_str(self.decoded.device_transaction_id_ng)),
-                    *self.spec_warning("NewTransactionResponse", "device_transaction_id_ng",
-                                       self.decoded.device_transaction_id_ng),
-                ]
-                if self.decoded.device_transaction_id != "" and self.decoded.device_transaction_id_ng != b'':
-                    ret += [title(3, "/!\\ using both device_transaction_id and device_transaction_id_ng is invalid")]
-            elif self.is_sell:
-                ret = [
-                    item_str(2, "trader_email", self.decoded.trader_email),
-                    *self.spec_warning("NewSellResponse", "trader_email", self.decoded.trader_email),
-                    item_str(2, "in_currency", self.decoded.in_currency),
-                    *self.spec_warning("NewSellResponse", "in_currency", self.decoded.in_currency),
-                    item_str(2, "in_amount", bytes_to_raw_str(self.decoded.in_amount)),
-                    *self.spec_warning("NewSellResponse", "in_amount", self.decoded.in_amount),
-                    item_str(3, "as int", int.from_bytes(self.decoded.in_amount, 'big')),
-                    item_str(2, "in_address", self.decoded.in_address),
-                    *self.spec_warning("NewSellResponse", "in_address", self.decoded.in_address),
-                    item_str(2, "out_currency", self.decoded.out_currency),
-                    *self.spec_warning("NewSellResponse", "out_currency", self.decoded.out_currency),
-                    item_str(2, "out_amount", self.decoded.out_amount),
-                    *self.spec_warning("UDecimal", "coefficient", self.decoded.out_amount.coefficient),
-                    item_str(2, "device_transaction_id", bytes_to_raw_str(self.decoded.device_transaction_id)),
-                    *self.spec_warning("NewSellResponse", "device_transaction_id", self.decoded.device_transaction_id),
-                ]
-            elif self.is_fund:
-                ret = [
-                    item_str(2, "user_id", self.decoded.user_id),
-                    *self.spec_warning("NewFundResponse", "user_id", self.decoded.user_id),
-                    item_str(2, "account_name", self.decoded.account_name),
-                    *self.spec_warning("NewFundResponse", "account_name", self.decoded.account_name),
-                    item_str(2, "in_currency", self.decoded.in_currency),
-                    *self.spec_warning("NewFundResponse", "in_currency", self.decoded.in_currency),
-                    item_str(2, "in_amount", bytes_to_raw_str(self.decoded.in_amount)),
-                    *self.spec_warning("NewFundResponse", "in_amount", self.decoded.in_amount),
-                    item_str(3, "as int", int.from_bytes(self.decoded.in_amount, 'big')),
-                    item_str(2, "in_address", self.decoded.in_address),
-                    *self.spec_warning("NewFundResponse", "in_address", self.decoded.in_address),
-                    item_str(2, "device_transaction_id", bytes_to_raw_str(self.decoded.device_transaction_id)),
-                    *self.spec_warning("NewFundResponse", "device_transaction_id", self.decoded.device_transaction_id),
-                ]
-        else:
+    def decoded_pb(self, decoded: Any) -> List[str]:
+        ret: List[str] = []
+        if self.is_swap:
             ret = [
-                title(3, "FAILED to decode payload" + (f": {self.decode_error}" if self.decode_error else "")),
+                item_str(2, "payin_address", decoded.payin_address),
+                *self.spec_warning("NewTransactionResponse", "payin_address", decoded.payin_address),
+                item_str(2, "payin_extra_id", decoded.payin_extra_id),
+                *self.spec_warning("NewTransactionResponse", "payin_extra_id", decoded.payin_extra_id),
+                item_str(2, "payin_extra_data", bytes_to_raw_str(decoded.payin_extra_data)),
+                *self.spec_warning("NewTransactionResponse", "payin_extra_data", decoded.payin_extra_data),
+            ]
+            if decoded.payin_extra_id != "" and decoded.payin_extra_data != b'':
+                ret += [title(3, "warning: using both payin_extra_id and payin_extra_data is not valid")]
+            if len(decoded.payin_extra_data) > 0:
+                if len(decoded.payin_extra_data) != 33:
+                    ret += [title(3, "warning: payin_extra_data should be empty or 33 bytes")]
+                else:
+                    ret += [item_str(3, "header", decoded.payin_extra_data[0])]
+                    ret += [item_str(3, "signature", bytes_to_raw_str(decoded.payin_extra_data[1:]))]
+            ret += [
+                item_str(2, "refund_address", decoded.refund_address),
+                *self.spec_warning("NewTransactionResponse", "refund_address", decoded.refund_address),
+                item_str(2, "refund_extra_id", decoded.refund_extra_id),
+                *self.spec_warning("NewTransactionResponse", "refund_extra_id", decoded.refund_extra_id),
+                item_str(2, "payout_address", decoded.payout_address),
+                *self.spec_warning("NewTransactionResponse", "payout_address", decoded.payout_address),
+                item_str(2, "payout_extra_id", decoded.payout_extra_id),
+                *self.spec_warning("NewTransactionResponse", "payout_extra_id", decoded.payout_extra_id),
+                item_str(2, "currency_from", decoded.currency_from),
+                *self.spec_warning("NewTransactionResponse", "currency_from", decoded.currency_from),
+                item_str(2, "currency_to", decoded.currency_to),
+                *self.spec_warning("NewTransactionResponse", "currency_to", decoded.currency_to),
+                item_str(2, "amount_to_provider", bytes_to_raw_str(decoded.amount_to_provider)),
+                *self.spec_warning("NewTransactionResponse", "amount_to_provider", decoded.amount_to_provider),
+                item_str(3, "as int", int.from_bytes(decoded.amount_to_provider, 'big')),
+                item_str(2, "amount_to_wallet", bytes_to_raw_str(decoded.amount_to_wallet)),
+                *self.spec_warning("NewTransactionResponse", "amount_to_wallet", decoded.amount_to_wallet),
+                item_str(3, "as int", int.from_bytes(decoded.amount_to_wallet, 'big')),
+                item_str(2, "device_transaction_id", decoded.device_transaction_id),
+                *self.spec_warning("NewTransactionResponse", "device_transaction_id",
+                                   decoded.device_transaction_id),
+                item_str(2, "device_transaction_id_ng", bytes_to_raw_str(decoded.device_transaction_id_ng)),
+                *self.spec_warning("NewTransactionResponse", "device_transaction_id_ng",
+                                   decoded.device_transaction_id_ng),
+            ]
+            if decoded.device_transaction_id != "" and decoded.device_transaction_id_ng != b'':
+                ret += [title(3, "/!\\ using both device_transaction_id and device_transaction_id_ng is invalid")]
+        elif self.is_sell:
+            ret = [
+                item_str(2, "trader_email", decoded.trader_email),
+                *self.spec_warning("NewSellResponse", "trader_email", decoded.trader_email),
+                item_str(2, "in_currency", decoded.in_currency),
+                *self.spec_warning("NewSellResponse", "in_currency", decoded.in_currency),
+                item_str(2, "in_amount", bytes_to_raw_str(decoded.in_amount)),
+                *self.spec_warning("NewSellResponse", "in_amount", decoded.in_amount),
+                item_str(3, "as int", int.from_bytes(decoded.in_amount, 'big')),
+                item_str(2, "in_address", decoded.in_address),
+                *self.spec_warning("NewSellResponse", "in_address", decoded.in_address),
+                item_str(2, "out_currency", decoded.out_currency),
+                *self.spec_warning("NewSellResponse", "out_currency", decoded.out_currency),
+                item_str(2, "out_amount", decoded.out_amount),
+                *self.spec_warning("UDecimal", "coefficient", decoded.out_amount.coefficient),
+                item_str(2, "device_transaction_id", bytes_to_raw_str(decoded.device_transaction_id)),
+                *self.spec_warning("NewSellResponse", "device_transaction_id", decoded.device_transaction_id),
+            ]
+        elif self.is_fund:
+            ret = [
+                item_str(2, "user_id", decoded.user_id),
+                *self.spec_warning("NewFundResponse", "user_id", decoded.user_id),
+                item_str(2, "account_name", decoded.account_name),
+                *self.spec_warning("NewFundResponse", "account_name", decoded.account_name),
+                item_str(2, "in_currency", decoded.in_currency),
+                *self.spec_warning("NewFundResponse", "in_currency", decoded.in_currency),
+                item_str(2, "in_amount", bytes_to_raw_str(decoded.in_amount)),
+                *self.spec_warning("NewFundResponse", "in_amount", decoded.in_amount),
+                item_str(3, "as int", int.from_bytes(decoded.in_amount, 'big')),
+                item_str(2, "in_address", decoded.in_address),
+                *self.spec_warning("NewFundResponse", "in_address", decoded.in_address),
+                item_str(2, "device_transaction_id", bytes_to_raw_str(decoded.device_transaction_id)),
+                *self.spec_warning("NewFundResponse", "device_transaction_id", decoded.device_transaction_id),
             ]
         return ret
+
+    def decoding_str(self, decoding: Decoding, data_name: str, details_title: str) -> List[str]:
+        strings = []
+        # None when the base64url decoding failed
+        if decoding.data is not None:
+            strings.append(item_str(1, data_name, decoding.data.hex()))
+        strings.append(title(2, details_title))
+        if decoding.message is None:
+            strings.append(title(3, f"FAILED to decode payload: {decoding.error}"))
+        else:
+            strings += self.decoded_pb(decoding.message)
+        return strings
 
     def __str__(self) -> str:
         if self.extension & Extension.P2_MORE:
@@ -625,22 +735,27 @@ class ProcessTransactionCommand(ExchangeCommand):
             ]
 
             # Format on NG apdus
-            if self.is_ng:
+            if self.is_ng and self.format_str is not None:
                 strings.append(item_str(1, "Transaction encoding", self.format_str))
+
+            if self.parse_error is not None:
+                strings += [
+                    item_str(1, "Received data", self.current_raw_reception.hex()),
+                    title(2, f"FAILED to parse: {self.parse_error}"),
+                ]
+                return "\n".join(strings)
 
             # Raw TX
             strings += [
                 item_str(1, "Transaction length", self.tx_len),
                 item_str(1, "Transaction raw", self.payload.hex()),
                 *self.payload_warnings,
+                *self.decoding_str(self.decoding, "Urlsafe b64 decoded", "Transaction details:"),
             ]
-            # None when the base64 decoding failed
-            if self.urlsafe_decoded is not None:
-                strings.append(item_str(1, "Urlsafe b64 decoded", self.urlsafe_decoded.hex()))
-            strings.append(title(2, "Transaction details:"))
-
-            # PB content
-            strings += self.decoded_pb
+            if self.lenient_decoding is not None:
+                strings += self.decoding_str(self.lenient_decoding,
+                                             "Lenient b64 decoded ('+' read as '-', other invalid characters removed)",
+                                             "Lenient transaction details:")
             # Fees
             strings += [
                 item_str(1, "Fees length", self.fees_length),

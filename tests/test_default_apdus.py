@@ -35,3 +35,20 @@ def test_open_app():
 def test_open_app_error():
     output = process_text(f"=> {OPEN_EXCHANGE}\n<= 6807\n")
     assert "ERROR (0x6807 - 'UNKNOWN')" in output
+
+
+def test_get_seed_cookie():
+    output = process_text("=> b002000000\n<= 01009000\n")
+    assert "(GET_SEED_COOKIE)" in output
+    assert "Seed cookie, given only when the PIN is validated" in output
+
+
+def test_stack_consumption():
+    output = process_text("=> b057000000\n<= 000001009000\n")
+    assert "(STACK_CONSUMPTION)" in output
+    assert "Stack consumption" in output
+
+
+def test_names_that_are_not_utf8():
+    assert "Name: ffff (not UTF-8)" in process_text("=> b001000000\n<= 0102ffff05312e362e319000\n")
+    assert "Name: ffff (not UTF-8)" in process_text("=> e0d8000002ffff\n<= 9000\n")

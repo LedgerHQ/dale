@@ -22,8 +22,9 @@ CASES = sorted(path for path in (Path(__file__).parent / "data" / "decode").iter
 
 @pytest.mark.parametrize("case", CASES, ids=lambda path: path.name)
 def test_decode(case):
-    output = process_text((case / "apdus.txt").read_text(encoding="utf8"))
+    # With a final newline, as most editors save text files
+    output = process_text((case / "apdus.txt").read_text(encoding="utf8")) + "\n"
     expected = case / "expected.txt"
-    if os.environ.get("DALE_UPDATE_EXPECTED"):
+    if os.environ.get("DALE_UPDATE_EXPECTED") == "1":
         expected.write_text(output, encoding="utf8")
     assert output == expected.read_text(encoding="utf8")
