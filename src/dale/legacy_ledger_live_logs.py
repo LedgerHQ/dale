@@ -2,7 +2,8 @@
 
 From about June to November 2025, Ledger Live logged APDUs as "live-dmk-logger" entries with a structured payload:
 - sent APDU: message "Sending APDU" (until about July 2025) or "[sendApdu]" (after), APDU in data.data.apdu.hex
-- response: message "Received APDU Response", in data.data.response.data.hex and data.data.response.statusCode.hex
+- response: message "Received APDU Response", data in data.data.response.data.hex and status word in
+  data.data.response.statusCode.hex
 
 Recent logs are read by ledger_live_logs.py, a copy of the LogsViewer. DALE calls this module only when that copy finds
 no APDU, so this code cannot change the output for recent logs. This format is not produced anymore: do not update this

@@ -8,6 +8,9 @@ on:
       - master
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     name: Linting
@@ -18,6 +21,16 @@ jobs:
     - run: pip install flake8
     - name: Flake8 lint Python code
       run: flake8
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+    - name: Clone
+      uses: actions/checkout@v3
+    - run: pip install .[tests]
+    - name: Run tests
+      run: pytest
 
   mypy:
     name: Type checking

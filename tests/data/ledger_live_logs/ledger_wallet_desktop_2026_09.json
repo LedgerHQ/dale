@@ -1,0 +1,198 @@
+[
+  {
+    "logIndex": 0,
+    "timestamp": "2026-09-30T11:00:00.007Z",
+    "pname": "electron-renderer",
+    "type": "DMK[device-session]",
+    "level": "debug",
+    "message": "Refresher disabled",
+    "data": {
+      "timestamp": 1790766000007,
+      "level": 4,
+      "tag": "[device-session]"
+    }
+  },
+  {
+    "logIndex": 1,
+    "timestamp": "2026-09-30T11:00:00.014Z",
+    "pname": "electron-renderer",
+    "type": "DMK[device-session]",
+    "level": "debug",
+    "message": "[will send APDU] ~...> b001000000",
+    "data": {
+      "timestamp": 1790766000014,
+      "level": 4,
+      "tag": "[device-session]"
+    }
+  },
+  {
+    "logIndex": 2,
+    "timestamp": "2026-09-30T11:00:00.021Z",
+    "pname": "electron-renderer",
+    "type": "DMK[WebHidApduSender]",
+    "level": "debug",
+    "message": "[exchange] => b001000000",
+    "data": {
+      "timestamp": 1790766000021,
+      "level": 4,
+      "tag": "[WebHidApduSender]"
+    }
+  },
+  {
+    "logIndex": 3,
+    "timestamp": "2026-09-30T11:00:00.028Z",
+    "pname": "electron-renderer",
+    "type": "DMK[WebHidApduSender]",
+    "level": "debug",
+    "message": "[exchange] <= 0105424f4c4f5305312e362e319000",
+    "data": {
+      "timestamp": 1790766000028,
+      "level": 4,
+      "tag": "[WebHidApduSender]"
+    }
+  },
+  {
+    "logIndex": 4,
+    "timestamp": "2026-09-30T11:00:00.035Z",
+    "pname": "electron-renderer",
+    "type": "DMK[device-session]",
+    "level": "debug",
+    "message": "[exchange] <= 0105424f4c4f5305312e362e319000",
+    "data": {
+      "timestamp": 1790766000035,
+      "level": 4,
+      "tag": "[device-session]",
+      "data": {
+        "type": "apdu-exchange",
+        "sessionId": "00000000-0000-0000-0000-000000000000",
+        "apdu": "b001000000",
+        "response": "0105424f4c4f5305312e362e319000"
+      }
+    }
+  },
+  {
+    "logIndex": 5,
+    "timestamp": "2026-09-30T11:00:00.042Z",
+    "pname": "electron-renderer",
+    "type": "DMK[device-session]",
+    "level": "debug",
+    "message": "[will send APDU] ~...> e0d800000845786368616e6765",
+    "data": {
+      "timestamp": 1790766000042,
+      "level": 4,
+      "tag": "[device-session]"
+    }
+  },
+  {
+    "logIndex": 6,
+    "timestamp": "2026-09-30T11:00:00.049Z",
+    "pname": "electron-renderer",
+    "type": "DMK[WebHidApduSender]",
+    "level": "debug",
+    "message": "[exchange] => e0d800000845786368616e6765",
+    "data": {
+      "timestamp": 1790766000049,
+      "level": 4,
+      "tag": "[WebHidApduSender]"
+    }
+  },
+  {
+    "logIndex": 7,
+    "timestamp": "2026-09-30T11:00:00.056Z",
+    "pname": "electron-renderer",
+    "type": "DMK[WebHidApduSender]",
+    "level": "debug",
+    "message": "[exchange] <= 9000",
+    "data": {
+      "timestamp": 1790766000056,
+      "level": 4,
+      "tag": "[WebHidApduSender]"
+    }
+  },
+  {
+    "logIndex": 8,
+    "timestamp": "2026-09-30T11:00:00.063Z",
+    "pname": "electron-renderer",
+    "type": "DMK[device-session]",
+    "level": "debug",
+    "message": "[exchange] <= 9000",
+    "data": {
+      "timestamp": 1790766000063,
+      "level": 4,
+      "tag": "[device-session]",
+      "data": {
+        "type": "apdu-exchange",
+        "sessionId": "00000000-0000-0000-0000-000000000000",
+        "apdu": "e0d800000845786368616e6765",
+        "response": "9000"
+      }
+    }
+  },
+  {
+    "logIndex": 9,
+    "timestamp": "2026-09-30T11:00:00.070Z",
+    "pname": "electron-renderer",
+    "type": "DMK[device-session]",
+    "level": "debug",
+    "message": "[will send APDU] ~...> e003000000",
+    "data": {
+      "timestamp": 1790766000070,
+      "level": 4,
+      "tag": "[device-session]"
+    }
+  },
+  {
+    "logIndex": 10,
+    "timestamp": "2026-09-30T11:00:00.077Z",
+    "pname": "electron-renderer",
+    "type": "DMK[WebHidApduSender]",
+    "level": "debug",
+    "message": "[exchange] => e003000000",
+    "data": {
+      "timestamp": 1790766000077,
+      "level": 4,
+      "tag": "[WebHidApduSender]"
+    }
+  },
+  {
+    "logIndex": 11,
+    "timestamp": "2026-09-30T11:00:00.084Z",
+    "pname": "electron-renderer",
+    "type": "DMK[WebHidApduSender]",
+    "level": "debug",
+    "message": "[exchange] <= 4142434445464748494a9000",
+    "data": {
+      "timestamp": 1790766000084,
+      "level": 4,
+      "tag": "[WebHidApduSender]"
+    }
+  },
+  {
+    "logIndex": 12,
+    "timestamp": "2026-09-30T11:00:00.091Z",
+    "pname": "electron-renderer",
+    "type": "DMK[device-session]",
+    "level": "debug",
+    "message": "[exchange] <= 4142434445464748494a9000",
+    "data": {
+      "timestamp": 1790766000091,
+      "level": 4,
+      "tag": "[device-session]",
+      "data": {
+        "type": "apdu-exchange",
+        "sessionId": "00000000-0000-0000-0000-000000000000",
+        "apdu": "e003000000",
+        "response": "4142434445464748494a9000"
+      }
+    }
+  },
+  {
+    "logIndex": 13,
+    "timestamp": "2026-09-30T11:00:00.098Z",
+    "pname": "electron-renderer",
+    "level": "info",
+    "message": "exportLogsMeta",
+    "env": {},
+    "accountsIds": []
+  }
+]

@@ -1,0 +1,296 @@
+[
+  {
+    "logIndex": 0,
+    "timestamp": "2025-10-20T11:00:00.007Z",
+    "pname": "electron-renderer",
+    "type": "live-dmk-tracer",
+    "level": "debug",
+    "message": "[open] Connected",
+    "context": {
+      "function": "DeviceManagementKitTransport"
+    }
+  },
+  {
+    "logIndex": 1,
+    "timestamp": "2025-10-20T11:00:00.014Z",
+    "pname": "electron-renderer",
+    "type": "live-dmk-logger",
+    "level": "debug",
+    "message": "[sendApdu]",
+    "data": {
+      "timestamp": 1760958000014,
+      "level": 4,
+      "tag": "WebHidApduSender",
+      "data": {
+        "apdu": {
+          "hex": "0xb001000000",
+          "readableHex": "b0 01 00 00 00",
+          "value": "176,1,0,0,0"
+        },
+        "abortTimeout": 800
+      }
+    }
+  },
+  {
+    "logIndex": 2,
+    "timestamp": "2025-10-20T11:00:00.021Z",
+    "pname": "electron-renderer",
+    "type": "live-dmk-logger",
+    "level": "debug",
+    "message": "Frames parsed",
+    "data": {
+      "timestamp": 1760958000021,
+      "level": 4,
+      "tag": "DefaultApduSenderService",
+      "data": {
+        "count": 1
+      }
+    }
+  },
+  {
+    "logIndex": 3,
+    "timestamp": "2025-10-20T11:00:00.028Z",
+    "pname": "electron-renderer",
+    "type": "live-dmk-logger",
+    "level": "debug",
+    "message": "Received Frame",
+    "data": {
+      "timestamp": 1760958000028,
+      "level": 4,
+      "tag": "ApduReceiverService",
+      "data": {
+        "frame": {
+          "hex": "0xaaaa05000000000105424f4c4f5305312e362e319000",
+          "readableHex": "aa aa 05 00 00 00 00 01 05 42 4f 4c 4f 53 05 31 2e 36 2e 31 90 00",
+          "value": "170,170,5,0,0,0,0,1,5,66,79,76,79,83,5,49,46,54,46,49,144,0"
+        }
+      }
+    }
+  },
+  {
+    "logIndex": 4,
+    "timestamp": "2025-10-20T11:00:00.035Z",
+    "pname": "electron-renderer",
+    "type": "live-dmk-logger",
+    "level": "debug",
+    "message": "Received APDU Response",
+    "data": {
+      "timestamp": 1760958000035,
+      "level": 4,
+      "tag": "WebHidApduSender",
+      "data": {
+        "response": {
+          "data": {
+            "hex": "0x0105424f4c4f5305312e362e31",
+            "readableHex": "01 05 42 4f 4c 4f 53 05 31 2e 36 2e 31",
+            "value": "1,5,66,79,76,79,83,5,49,46,54,46,49"
+          },
+          "statusCode": {
+            "hex": "0x9000",
+            "readableHex": "90 00",
+            "value": "144,0"
+          }
+        }
+      }
+    }
+  },
+  {
+    "logIndex": 5,
+    "timestamp": "2025-10-20T11:00:00.042Z",
+    "pname": "electron-renderer",
+    "type": "live-dmk-logger",
+    "level": "debug",
+    "message": "[sendApdu]",
+    "data": {
+      "timestamp": 1760958000042,
+      "level": 4,
+      "tag": "WebHidApduSender",
+      "data": {
+        "apdu": {
+          "hex": "0xe0d800000845786368616e6765",
+          "readableHex": "e0 d8 00 00 08 45 78 63 68 61 6e 67 65",
+          "value": "224,216,0,0,8,69,120,99,104,97,110,103,101"
+        },
+        "abortTimeout": 800
+      }
+    }
+  },
+  {
+    "logIndex": 6,
+    "timestamp": "2025-10-20T11:00:00.049Z",
+    "pname": "electron-renderer",
+    "type": "live-dmk-logger",
+    "level": "debug",
+    "message": "Frames parsed",
+    "data": {
+      "timestamp": 1760958000049,
+      "level": 4,
+      "tag": "DefaultApduSenderService",
+      "data": {
+        "count": 1
+      }
+    }
+  },
+  {
+    "logIndex": 7,
+    "timestamp": "2025-10-20T11:00:00.056Z",
+    "pname": "electron-renderer",
+    "type": "live-dmk-logger",
+    "level": "debug",
+    "message": "Received Frame",
+    "data": {
+      "timestamp": 1760958000056,
+      "level": 4,
+      "tag": "ApduReceiverService",
+      "data": {
+        "frame": {
+          "hex": "0xaaaa05000000009000",
+          "readableHex": "aa aa 05 00 00 00 00 90 00",
+          "value": "170,170,5,0,0,0,0,144,0"
+        }
+      }
+    }
+  },
+  {
+    "logIndex": 8,
+    "timestamp": "2025-10-20T11:00:00.063Z",
+    "pname": "electron-renderer",
+    "type": "live-dmk-logger",
+    "level": "debug",
+    "message": "Received APDU Response",
+    "data": {
+      "timestamp": 1760958000063,
+      "level": 4,
+      "tag": "WebHidApduSender",
+      "data": {
+        "response": {
+          "data": {
+            "hex": "0x",
+            "readableHex": "",
+            "value": ""
+          },
+          "statusCode": {
+            "hex": "0x9000",
+            "readableHex": "90 00",
+            "value": "144,0"
+          }
+        }
+      }
+    }
+  },
+  {
+    "logIndex": 9,
+    "timestamp": "2025-10-20T11:00:00.070Z",
+    "pname": "electron-renderer",
+    "type": "live-dmk-tracer",
+    "level": "debug",
+    "message": "[exchange] => e003000000",
+    "context": {
+      "function": "DeviceManagementKitTransport"
+    }
+  },
+  {
+    "logIndex": 10,
+    "timestamp": "2025-10-20T11:00:00.077Z",
+    "pname": "electron-renderer",
+    "type": "live-dmk-logger",
+    "level": "debug",
+    "message": "[sendApdu]",
+    "data": {
+      "timestamp": 1760958000077,
+      "level": 4,
+      "tag": "WebHidApduSender",
+      "data": {
+        "apdu": {
+          "hex": "0xe003000000",
+          "readableHex": "e0 03 00 00 00",
+          "value": "224,3,0,0,0"
+        },
+        "abortTimeout": 800
+      }
+    }
+  },
+  {
+    "logIndex": 11,
+    "timestamp": "2025-10-20T11:00:00.084Z",
+    "pname": "electron-renderer",
+    "type": "live-dmk-logger",
+    "level": "debug",
+    "message": "Frames parsed",
+    "data": {
+      "timestamp": 1760958000084,
+      "level": 4,
+      "tag": "DefaultApduSenderService",
+      "data": {
+        "count": 1
+      }
+    }
+  },
+  {
+    "logIndex": 12,
+    "timestamp": "2025-10-20T11:00:00.091Z",
+    "pname": "electron-renderer",
+    "type": "live-dmk-logger",
+    "level": "debug",
+    "message": "Received Frame",
+    "data": {
+      "timestamp": 1760958000091,
+      "level": 4,
+      "tag": "ApduReceiverService",
+      "data": {
+        "frame": {
+          "hex": "0xaaaa05000000004142434445464748494a9000",
+          "readableHex": "aa aa 05 00 00 00 00 41 42 43 44 45 46 47 48 49 4a 90 00",
+          "value": "170,170,5,0,0,0,0,65,66,67,68,69,70,71,72,73,74,144,0"
+        }
+      }
+    }
+  },
+  {
+    "logIndex": 13,
+    "timestamp": "2025-10-20T11:00:00.098Z",
+    "pname": "electron-renderer",
+    "type": "live-dmk-logger",
+    "level": "debug",
+    "message": "Received APDU Response",
+    "data": {
+      "timestamp": 1760958000098,
+      "level": 4,
+      "tag": "WebHidApduSender",
+      "data": {
+        "response": {
+          "data": {
+            "hex": "0x4142434445464748494a",
+            "readableHex": "41 42 43 44 45 46 47 48 49 4a",
+            "value": "65,66,67,68,69,70,71,72,73,74"
+          },
+          "statusCode": {
+            "hex": "0x9000",
+            "readableHex": "90 00",
+            "value": "144,0"
+          }
+        }
+      }
+    }
+  },
+  {
+    "logIndex": 14,
+    "timestamp": "2025-10-20T11:00:00.105Z",
+    "pname": "electron-renderer",
+    "type": "live-dmk-tracer",
+    "level": "debug",
+    "message": "[exchange] <= 4142434445464748494a9000",
+    "context": {
+      "function": "DeviceManagementKitTransport"
+    }
+  },
+  {
+    "logIndex": 15,
+    "timestamp": "2025-10-20T11:00:00.112Z",
+    "pname": "electron-renderer",
+    "level": "info",
+    "message": "exportLogsMeta",
+    "env": {},
+    "accountsIds": []
+  }
+]
