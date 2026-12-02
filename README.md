@@ -20,17 +20,39 @@ Once installed, you should now have a `dale` command:
 
 ```
 $ dale -h
-usage: dale [-h] [--reverse] APDU_FILE
+usage: dale [-h] [--reverse] [--app {exchange,solana,ethereum,all}] APDU_FILE
 
 Explicit logging of a list of APDUs
 
 positional arguments:
-  APDU_FILE   The file containing the list of APDUs
+  APDU_FILE             The file containing the list of APDUs
 
 options:
-  -h, --help  show this help message and exit
-  --reverse   Read APDU file in reverse order (bottom to top)
+  -h, --help            show this help message and exit
+  --reverse             Read APDU file in reverse order (bottom to top)
+  --app {exchange,solana,ethereum,all}
+                        Application to decode. Repeat it to select several, with at most one of solana, ethereum.
+                        Default: all, every application. ethereum is a placeholder: nothing is decoded
 ```
+
+## Application selection
+
+Exchange, Solana and Ethereum all use `CLA E0`, and their instructions overlap. Select the applications that decode
+the APDUs:
+
+- Command line: `--app`, once for each application, for example `dale --app exchange --app solana apdus.txt`.
+- Web version: the checkboxes below the file button.
+
+You can select Exchange, and at most one of Solana and Ethereum (for a swap, select Exchange and the application of the
+swapped coin). Ethereum is a placeholder: its APDUs print raw.
+
+The defaults are different:
+- Command line: `all`, every application. Then an APDU that several applications can take goes to the first one in
+  this order: Exchange, Solana, Ethereum.
+- Web version: no application. Tick the applications before you decode.
+
+The APDUs of the applications that are not selected print raw. The OS APDUs (`CLA B0` and the application opening) are
+always decoded.
 
 ## Supported applications
 
@@ -49,6 +71,7 @@ options:
     data are always decoded, so the same APDUs of other applications, such as the GET_CHALLENGE of Ethereum, print as
     Solana ones. A descriptor (INS `21` to `2A`) is decoded when its first chunk holds the TLV that identifies it, for
     example the structure type. An application that sends the same structure type is also decoded as Solana.
+    To prevent this, do not select Solana (see [Application selection](#application-selection)).
     A response with a status word other than `9000` ends a payload in progress.
 
 ## File format

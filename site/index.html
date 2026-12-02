@@ -14,6 +14,7 @@
         .controls { margin: 10px 0; display: flex; align-items: center; }
         #status { color: #888; margin-top: 5px; }
         input[type="file"] { color: #d4d4d4; }
+        .apps .separator { color: #888; margin-right: 15px; }
     </style>
 </head>
 <body>
@@ -21,6 +22,13 @@
     <p>Paste APDUs or upload a file (raw APDU or Ledger Live JSON log)</p>
 
     <input type="file" id="fileInput" accept=".txt,.json,.log">
+    <div class="controls apps">
+        <label><input type="checkbox" class="app" value="exchange"> Exchange</label>
+        <span class="separator">||</span>
+        <label><input type="checkbox" class="app coin-app" value="solana"> Solana</label>
+        <span class="separator">|</span>
+        <label title="Placeholder: not decoded yet"><input type="checkbox" class="app coin-app" value="ethereum"> Ethereum</label>
+    </div>
     <div class="controls">
         <label><input type="checkbox" id="reverse"> Reverse order</label>
         <button id="decodeBtn" disabled>Loading Pyodide...</button>
@@ -102,6 +110,7 @@ os.environ["PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION"] = "python"
             }
 
             const reverse = document.getElementById("reverse").checked;
+            const apps = [...document.querySelectorAll("input.app:checked")].map(box => box.value).join(",");
             const output = document.getElementById("output");
 
             const apduBoxContainer = document.getElementById("apduBoxContainer");
@@ -129,9 +138,10 @@ extract_apdus_web(_dale_input, reverse=_dale_reverse)
             try {
                 pyodide.globals.set("_dale_input", input);
                 pyodide.globals.set("_dale_reverse", reverse);
+                pyodide.globals.set("_dale_apps", apps);
                 const result = pyodide.runPython(`
 from dale.logger import main_web
-main_web(_dale_input, reverse=_dale_reverse)
+main_web(_dale_input, reverse=_dale_reverse, apps=_dale_apps)
 `);
                 output.textContent = result;
             } catch (e) {
@@ -140,6 +150,16 @@ main_web(_dale_input, reverse=_dale_reverse)
         }
 
         document.getElementById("decodeBtn").addEventListener("click", decode);
+
+        // At most one coin application: ticking one unticks the others
+        for (const box of document.querySelectorAll("input.coin-app")) {
+            box.addEventListener("change", () => {
+                if (!box.checked) return;
+                for (const other of document.querySelectorAll("input.coin-app")) {
+                    if (other !== box) other.checked = false;
+                }
+            });
+        }
 
         // File upload fills the textarea
         document.getElementById("fileInput").addEventListener("change", (e) => {
