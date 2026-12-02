@@ -8,6 +8,7 @@ from ..display import summary, item_str
 class DefaultClaIns:
     DEFAULT_APDU_INS_GET_VERSION        = (0xB0, 0x01)
     DEFAULT_APDU_INS_GET_SEED_COOKIE    = (0xB0, 0x02)
+    DEFAULT_APDU_INS_PKI_CERTIFICATE    = (0xB0, 0x06)
     DEFAULT_APDU_INS_STACK_CONSUMPTION  = (0xB0, 0x57)
     DEFAULT_APDU_INS_APPLICATION_EXIT   = (0xB0, 0xA7)
     DEFAULT_APDU_INS_APPLICATION_OPEN   = (0xE0, 0xD8)
@@ -17,6 +18,7 @@ class DefaultClaIns:
         return [
             cls.DEFAULT_APDU_INS_GET_VERSION,
             cls.DEFAULT_APDU_INS_GET_SEED_COOKIE,
+            cls.DEFAULT_APDU_INS_PKI_CERTIFICATE,
             cls.DEFAULT_APDU_INS_STACK_CONSUMPTION,
             cls.DEFAULT_APDU_INS_APPLICATION_EXIT,
             cls.DEFAULT_APDU_INS_APPLICATION_OPEN,
@@ -34,12 +36,35 @@ def default_ins_to_text(cla: int, ins: int) -> str:
     instruction_map = {
         DefaultClaIns.DEFAULT_APDU_INS_GET_VERSION: "GET_VERSION",
         DefaultClaIns.DEFAULT_APDU_INS_GET_SEED_COOKIE: "GET_SEED_COOKIE",
+        DefaultClaIns.DEFAULT_APDU_INS_PKI_CERTIFICATE: "PKI_CERTIFICATE",
         DefaultClaIns.DEFAULT_APDU_INS_STACK_CONSUMPTION: "STACK_CONSUMPTION",
         DefaultClaIns.DEFAULT_APDU_INS_APPLICATION_EXIT: "APPLICATION_EXIT",
         DefaultClaIns.DEFAULT_APDU_INS_APPLICATION_OPEN: "APPLICATION_OPEN",
     }
 
     return instruction_map.get((cla, ins), "UNKNOWN_INSTRUCTION")
+
+
+# Copied by hand from CERTIFICATE_PUBLIC_KEY_USAGE_* in ledger-secure-sdk/include/os_pki.h
+PKI_KEY_USAGES = {
+    0x01: "GENUINE_CHECK",
+    0x02: "EXCHANGE_PAYLOAD",
+    0x03: "NFT_METADATA",
+    0x04: "TRUSTED_NAME",
+    0x05: "BACKUP_PROVIDER",
+    0x06: "RECOVER_ORCHESTRATOR",
+    0x07: "PLUGIN_METADATA",
+    0x08: "COIN_META",
+    0x09: "SEED_ID_AUTH",
+    0x0A: "TX_SIMU_SIGNER",
+    0x0B: "CALLDATA",
+    0x0C: "NETWORK",
+    0x0D: "SWAP_TEMPLATE",
+    0x0E: "LES_MULTISIG",
+    0x0F: "GATED_SIGNING",
+    0x10: "LKRP_TOPIC",
+    0x11: "PERPS_DATA",
+}
 
 
 def text_str(raw: bytes) -> str:
@@ -67,6 +92,8 @@ class DefaultAPDUsFactory(Factory):
             return GetVersionCommand(data)
         if (cla, ins) == DefaultClaIns.DEFAULT_APDU_INS_GET_SEED_COOKIE:
             return GetSeedCookieCommand(data)
+        if (cla, ins) == DefaultClaIns.DEFAULT_APDU_INS_PKI_CERTIFICATE:
+            return PkiCertificateCommand(data)
         if (cla, ins) == DefaultClaIns.DEFAULT_APDU_INS_STACK_CONSUMPTION:
             return StackConsumptionCommand(data)
         if (cla, ins) == DefaultClaIns.DEFAULT_APDU_INS_APPLICATION_EXIT:
@@ -162,6 +189,29 @@ class GetSeedCookieResponse(DefaultAPDUsResponse):
     def __init__(self, data):
         super().__init__(data)
         self.summary = "Seed cookie, given only when the PIN is validated"
+
+
+class PkiCertificateCommand(DefaultAPDUsCommand):
+    def __init__(self, data: bytes):
+        super().__init__(data)
+        self.summary = "Load a PKI certificate, which signs the descriptors that follow"
+
+    @property
+    def next(self):
+        return PkiCertificateResponse
+
+    def __str__(self):
+        usage = PKI_KEY_USAGES.get(self.p1, "UNRECOGNIZED")
+        return "\n".join([
+            super().__str__(),
+            item_str(1, "Key usage", f"0x{self.p1:02x} ({usage})"),
+        ])
+
+
+class PkiCertificateResponse(DefaultAPDUsResponse):
+    def __init__(self, data):
+        super().__init__(data)
+        self.summary = "The device accepts or refuses the certificate"
 
 
 class StackConsumptionCommand(DefaultAPDUsCommand):
