@@ -66,7 +66,7 @@ SUCCESS
 ========================================================================================================================
 => e00d00057e200345544808457468657265756d120345544812000000000000000103455448123045022070c5fa8a67e6b04d60ace932863bb787cc09081f4875e7d942b5b65ce8e440a2022100c11cf31ed71390d959f4d7ea40dc1cb98be1b550c4d07e20ea7e463d143b392c15058000002c8000003c800000000000000000000000
 EXCHANGE APDU | Instruction: 0x0d (CHECK_ASSET_IN_NO_DISPLAY) - Rate: 0x00 (FIXED) - Flow: 0x05 (FUND_NG) - Extension: 0x00 (P2_NONE)
-Configuration for TO currency
+Configuration for FROM currency (sell and fund)
 
     Coin configuration length: 32
     Coin configuration: 0345544808457468657265756d12034554481200000000000000010345544812

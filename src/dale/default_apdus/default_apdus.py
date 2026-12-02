@@ -1,5 +1,5 @@
-from dale.base import Command, Response, Factory
-from typing import Tuple
+from dale.base import Command, Response, Factory, DASHBOARD
+from typing import Optional, Tuple
 
 from ..utils import lv_digest, l_digest
 from ..display import summary, item_str
@@ -239,6 +239,12 @@ class ExitApplicationCommand(DefaultAPDUsCommand):
     def next(self):
         return ExitApplicationResponse
 
+    # The application exits on success, the device shows the dashboard
+    def suggested_app(self, response: Response) -> Optional[str]:
+        if response.code != 0x9000:
+            return None
+        return DASHBOARD
+
     def __str__(self):
         return "\n".join([
             super().__str__(),
@@ -266,6 +272,12 @@ class OpenApplicationCommand(DefaultAPDUsCommand):
     @property
     def next(self):
         return OpenApplicationResponse
+
+    # The dashboard opens the application on success
+    def suggested_app(self, response: Response) -> Optional[str]:
+        if response.code != 0x9000:
+            return None
+        return self.name.decode("utf-8", errors="replace")
 
     def __str__(self):
         return "\n".join([

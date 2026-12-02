@@ -231,6 +231,8 @@ class SolanaFactory(Factory):
     also send if it uses the same structure type.
     """
 
+    app_names = ("Solana",)
+
     def __init__(self) -> None:
         self._payload_ins: Optional[int] = None
         self._payload = bytearray()

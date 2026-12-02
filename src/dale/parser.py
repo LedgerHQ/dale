@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from types import TracebackType
 from typing import Optional, Tuple, Type, List
 
-from dale.base import APDUPair, Command, Factory
+from dale.base import APDUPair, Command, Factory, DASHBOARD
 
 
 class APDUParser(ABC):
@@ -34,6 +34,16 @@ class DefaultAPDUParser(APDUParser):
         self._pending: Optional[Command] = None
         self._conversation: List[APDUPair] = list()
         self._hint_chaining = False
+        self._suggested_app: Optional[str] = None
+
+    @property
+    def suggested_app(self) -> Optional[str]:
+        return self._suggested_app
+
+    # The factories of the suggested application first, then the others in their order
+    def _ordered_factories(self) -> List[Factory]:
+        suggested = [f for f in self._factories if self._suggested_app in f.app_names]
+        return suggested + [f for f in self._factories if f not in suggested]
 
     @property
     def conversation(self) -> Tuple[APDUPair, ...]:
@@ -50,6 +60,7 @@ class DefaultAPDUParser(APDUParser):
 
     def reset(self) -> None:
         self._conversation = list()
+        self._suggested_app = None
 
     def feed(self, line: str) -> Optional[APDUPair]:
         pair: Optional[APDUPair] = None
@@ -61,7 +72,7 @@ class DefaultAPDUParser(APDUParser):
                 if len(data) < 5:
                     logging.warning(f"Invalid command with only {len(data)} bytes, header is 5")
                 else:
-                    for f in self._factories:
+                    for f in self._ordered_factories():
                         (is_claimed, hint_chaining) = f.is_recognized(data=data, hint_chaining=self._hint_chaining)
                         if is_claimed:
                             self._hint_chaining = hint_chaining
@@ -73,7 +84,14 @@ class DefaultAPDUParser(APDUParser):
         elif self.is_response(line):
             data = bytes.fromhex(line.split(self._r)[1])
             if self._pending:
-                pair = APDUPair(self._pending, self._pending.next(data))
+                response = self._pending.next(data)
+                pair = APDUPair(self._pending, response)
+                self._pending.on_response(response)
+                suggested_app = self._pending.suggested_app(response)
+                if suggested_app == DASHBOARD:
+                    self._suggested_app = None
+                elif suggested_app is not None:
+                    self._suggested_app = suggested_app
                 self._pending = None
             else:
                 logging.warning("Unexpected answer. Ignoring")
