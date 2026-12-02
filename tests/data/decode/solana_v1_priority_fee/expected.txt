@@ -1,0 +1,39 @@
+========================================================================================================================
+=> e00601020e01038000002c800001f580003039
+SOLANA APDU | Instruction: 0x06 (SIGN_TRANSACTION) - P1: 0x01 (CONFIRM) - P2: 0x02 (P2_MORE)
+Sign a transaction
+    Chunk: 1, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0060101a881010001070000000000000000000000000000000000000000000000000000000000000000000000010321a36fe74e1234c35e62bfd700fd247b92c4d4e0e538401ac51f5c4ae97657a7940268ac4c37ea0bc96c9c40ef33ace07a3034d650c43737fea9568b8c91da54000000000000000000000000000000000000000000000000000000000000000040420f0000000000c201000002020c0000010200000080c3db7b00000000
+SOLANA APDU | Instruction: 0x06 (SIGN_TRANSACTION) - P1: 0x01 (CONFIRM) - P2: 0x01 (P2_EXTEND)
+Sign a transaction
+    Chunk: 2, last one, payload assembled
+    Number of signers: 1
+    Derivation path: 44'/501'/12345'
+    Message version: v1
+    Required signatures: 1
+    Readonly signed accounts: 0
+    Readonly unsigned accounts: 1
+    Blockhash: 11111111111111111111111111111111
+    Priority fee: 1000000 lamports
+    Compute unit limit: 450
+    Accounts (3):
+        0: 3GJzvStsiYZonWE7WTsmt1BpWXkfcgWMGinaDwNs9HBc [signer, writable]
+        1: AxmUF3qkdz1zs151Q5WttVMkFpFGQPwghZs4d1mwY55d [writable]
+        2: 11111111111111111111111111111111 [readonly]
+    Instructions (1):
+        Instruction 0: System - Transfer
+            Program: 11111111111111111111111111111111
+            Amount: 2078000000 lamports (2.078000000 SOL)
+            From: 3GJzvStsiYZonWE7WTsmt1BpWXkfcgWMGinaDwNs9HBc (account 0)
+            To: AxmUF3qkdz1zs151Q5WttVMkFpFGQPwghZs4d1mwY55d (account 1)
+------------------------------------------------------------------------------------------------------------------------
+<= da58c3c93950295392bae59b372949a344b17065fbbf2d9974c6725d138dc5b4765c7f42e31a65608d7718058ddd42fc2293dfd3baae5e3f3e6c11dd5682d7039000
+SUCCESS
+    Signature: 5NCNog17uXKeQJP9Wt7gMbFVpA5eoeuULSUo2g4gzcB79KWmVzWqUW3Ygooze23nfNpWNXg3QGtzqg5SxUSqtd5t
+    Signature (hex): da58c3c93950295392bae59b372949a344b17065fbbf2d9974c6725d138dc5b4765c7f42e31a65608d7718058ddd42fc2293dfd3baae5e3f3e6c11dd5682d703
+=============================================
+Finished.

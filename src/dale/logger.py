@@ -8,6 +8,7 @@ from typing import Optional
 from dale.base import Factory
 from dale.exchange import ExchangeFactory
 from dale.default_apdus import DefaultAPDUsFactory
+from dale.solana import SolanaFactory
 from dale.ledger_live_logs import extract_apdus, parse_logs
 from dale.legacy_ledger_live_logs import extract_legacy_apdus
 from dale.parser import DefaultAPDUParser
@@ -48,7 +49,7 @@ def process_text(text: str, reverse: bool = False) -> str:
     if reverse:
         apdus.reverse()
 
-    with DefaultAPDUParser([ExchangeFactory(), DefaultAPDUsFactory(), Factory()]) as apdu_parser:
+    with DefaultAPDUParser([ExchangeFactory(), SolanaFactory(), DefaultAPDUsFactory(), Factory()]) as apdu_parser:
         for apdu in apdus:
             apdu_parser.feed(apdu)
 

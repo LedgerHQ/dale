@@ -1,0 +1,94 @@
+========================================================================================================================
+=> e020000000
+SOLANA APDU | Instruction: 0x20 (GET_CHALLENGE) - P1: 0x00 (NON_CONFIRM) - P2: 0x00 (P2_NONE)
+Request a challenge for the next descriptor
+------------------------------------------------------------------------------------------------------------------------
+<= 554db9049000
+SUCCESS
+    Challenge: 0x554db904
+========================================================================================================================
+=> b0060400a601010102010211040000000212010013020002140101160400000000200c547275737465645f4e616d6530020004310104320121332102b91fbec173e3ba4a714e014ebc827b6f899a9fa7f4ac769cde284317a00f4f6534010135010515473045022100cef28780dcafa3a485d83406d519f9ac12fd9b9c3aa7ae798896013f07dd178d022020f01b1ab1d2aaeda70357f615eac55e17fe94ec36df9de850cefacbc98d16c8
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+========================================================================================================================
+=> e0210000ec010103020102700106710106202c467a396e70594a47586b384875534b776433523248425764644d394b7a377a6379464c4c3367313275506565230165222c41786d554633716b647a317a733135315135577474564d6b4670464751507767685a733464316d7759353564732b4a555079697772594a46736b555069486137686b6552385655744165466f5359624b65645a4e734476434e1204554db90413010014010115463044022064e37af377cd995767f31186e30f3535fc34356b5d338399d55e9a36de8801c902202335e2d9d7077b80a2fde23ab1fb92aaa96685fcad83895f2e8ad237ff26dede
+SOLANA APDU | Instruction: 0x21 (PROVIDE_TRUSTED_NAME_TOKEN_ACCOUNT) - P1: 0x00 (NON_CONFIRM) - P2: 0x00 (P2_NONE)
+Provide a trusted name descriptor (owner of a token account)
+    STRUCTURE_TYPE: 0x03 (TRUSTED_NAME)
+    VERSION: 2
+    TRUSTED_NAME_TYPE: 0x06 (CONTEXT_ADDRESS)
+    TRUSTED_NAME_SOURCE: 0x06 (DYNAMIC_RESOLVER)
+    TRUSTED_NAME: 'Fz9npYJGXk8HuSKwd3R2HBWddM9Kz7zcyFLL3g12uPee'
+    CHAIN_ID: 101
+    ADDRESS: 'AxmUF3qkdz1zs151Q5WttVMkFpFGQPwghZs4d1mwY55d'
+    TRUSTED_NAME_SOURCE_CONTRACT: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN'
+    CHALLENGE: 0x554db904
+    SIGNER_KEY_ID: 0
+    SIGNER_ALGO: 1
+    DER_SIGNATURE: 3044022064e37af377cd995767f31186e30f3535fc34356b5d338399d55e9a36de8801c902202335e2d9d7077b80a2fde23ab1fb92aaa96685fcad83895f2e8ad237ff26dede
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e00601020e01038000002c800001f580003039
+SOLANA APDU | Instruction: 0x06 (SIGN_TRANSACTION) - P1: 0x01 (CONFIRM) - P2: 0x02 (P2_MORE)
+Sign a transaction
+    Chunk: 1, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0060103ff0200060921a36fe74e1234c35e62bfd700fd247b92c4d4e0e538401ac51f5c4ae97657a725ad2574d9c4fd0627036e3bac99222e932af5e9bbebf052ec53fb1bae1d9ea2dea7a97679c37f64f241bc732144fe253a1192dfa8edfd8c6b86a65ec162588f00000000000000000000000000000000000000000000000000000000000000000479d9c7cc1035de7211f99eb48c09d70b2bdf5bdf9e2e56b8a1fbb5a2ea332706a7d517192c5c51218cc94c3d4af17f58daee089ba1fd44e3dbd98a0000000006ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a98c97258f4e2489f1bb3d1029148e0d830b5a1399daff1084048e7b
+SOLANA APDU | Instruction: 0x06 (SIGN_TRANSACTION) - P1: 0x01 (CONFIRM) - P2: 0x03 (P2_EXTEND & P2_MORE)
+Sign a transaction
+    Chunk: 2, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e006010161d8dbe9f859940268ac4c37ea0bc96c9c40ef33ace07a3034d650c43737fea9568b8c91da54000000000000000000000000000000000000000000000000000000000000000002070701020804030605000604010402000a0c010000000000000006
+SOLANA APDU | Instruction: 0x06 (SIGN_TRANSACTION) - P1: 0x01 (CONFIRM) - P2: 0x01 (P2_EXTEND)
+Sign a transaction
+    Chunk: 3, last one, payload assembled
+    Number of signers: 1
+    Derivation path: 44'/501'/12345'
+    Message version: legacy
+    Required signatures: 2
+    Readonly signed accounts: 0
+    Readonly unsigned accounts: 6
+    Blockhash: 11111111111111111111111111111111
+    Accounts (9):
+        0: 3GJzvStsiYZonWE7WTsmt1BpWXkfcgWMGinaDwNs9HBc [signer, writable]
+        1: 3Y5DYco93szGFqr4VctM7D2PjUdPpjtjE3pBfaraZ1jo [signer, writable]
+        2: Fz9npYJGXk8HuSKwd3R2HBWddM9Kz7zcyFLL3g12uPee [writable]
+        3: 11111111111111111111111111111111 [readonly]
+        4: JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN [readonly]
+        5: SysvarRent111111111111111111111111111111111 [readonly]
+        6: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA [readonly]
+        7: ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL [readonly]
+        8: AxmUF3qkdz1zs151Q5WttVMkFpFGQPwghZs4d1mwY55d [readonly]
+    Instructions (2):
+        Instruction 0: Associated Token Account - Create
+            Program: ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL
+            Payer: 3Y5DYco93szGFqr4VctM7D2PjUdPpjtjE3pBfaraZ1jo (account 1)
+            Associated token account: Fz9npYJGXk8HuSKwd3R2HBWddM9Kz7zcyFLL3g12uPee (account 2)
+            Owner: AxmUF3qkdz1zs151Q5WttVMkFpFGQPwghZs4d1mwY55d (account 8)
+            Mint: JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN (account 4)
+            System program: 11111111111111111111111111111111 (account 3)
+            Token program: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA (account 6)
+            Rent sysvar: SysvarRent111111111111111111111111111111111 (account 5)
+        Instruction 1: SPL Token - TransferChecked
+            Program: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA
+            Amount: 1 (raw token units)
+            Decimals: 6
+            Source: 3Y5DYco93szGFqr4VctM7D2PjUdPpjtjE3pBfaraZ1jo (account 1)
+            Mint: JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN (account 4)
+            Destination: Fz9npYJGXk8HuSKwd3R2HBWddM9Kz7zcyFLL3g12uPee (account 2)
+            Owner: 3GJzvStsiYZonWE7WTsmt1BpWXkfcgWMGinaDwNs9HBc (account 0)
+------------------------------------------------------------------------------------------------------------------------
+<= 51a2bba68e82ad4ae06a22609d84d2be45b2c84d48ef14a0843b44758521fe47dfb12becd80424867a9f83167fda5a3b1ec7d62970da8f7d52d38a9160b910019000
+SUCCESS
+    Signature: 2dfajfhGznnhAkc9Wtw8JXTifFBxXPEDCfHeU9qbjiWvrxji6bYLC1JU9aW97QVLQ2vorqVVV63BpA8FmApg5ysW
+    Signature (hex): 51a2bba68e82ad4ae06a22609d84d2be45b2c84d48ef14a0843b44758521fe47dfb12becd80424867a9f83167fda5a3b1ec7d62970da8f7d52d38a9160b91001
+=============================================
+Finished.
