@@ -1,5 +1,8 @@
 """Decoding of the default APDUs (GET_VERSION, OPEN_APP), which the recordings of test_decode.py do not cover."""
 
+import pytest
+
+from dale.default_apdus.default_apdus import PKI_KEY_USAGES
 from dale.logger import process_text
 
 # GET_VERSION answer of the dashboard: format, name "BOLOS", version "1.6.1", no flags, status word
@@ -52,3 +55,21 @@ def test_stack_consumption():
 def test_names_that_are_not_utf8():
     assert "Name: ffff (not UTF-8)" in process_text("=> b001000000\n<= 0102ffff05312e362e319000\n")
     assert "Name: ffff (not UTF-8)" in process_text("=> e0d8000002ffff\n<= 9000\n")
+
+
+def test_pki_certificate():
+    output = process_text("=> b0060400020102\n<= 9000\n")
+    assert "(PKI_CERTIFICATE)" in output
+    assert "Key usage: 0x04 (TRUSTED_NAME)" in output
+    assert "SUCCESS" in output
+
+
+@pytest.mark.parametrize("usage, name", sorted(PKI_KEY_USAGES.items()) + [(0x7F, "UNRECOGNIZED")])
+def test_pki_certificate_key_usage_names(usage, name):
+    output = process_text(f"=> b006{usage:02x}00020102\n<= 9000\n")
+    assert f"Key usage: 0x{usage:02x} ({name})" in output
+
+
+def test_pki_certificate_error():
+    output = process_text("=> b0060400020102\n<= 5103\n")
+    assert "ERROR (0x5103 - 'UNKNOWN')" in output

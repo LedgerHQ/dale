@@ -35,6 +35,7 @@ options:
 ## Supported applications
 
 - Exchange: swap, sell and fund flows, with the decoding of the partner payloads.
+- PKI certificates (`CLA B0`, INS `06`): the key usage in P1 is named. The certificate body stays raw.
 - Solana (`CLA E0`):
   - The commands are decoded, except the deprecated INS `01`, `02` and `03`, which stay raw.
   - Transaction messages (legacy, v0 and v1) and off-chain messages are decoded.
