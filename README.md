@@ -32,6 +32,24 @@ options:
   --reverse   Read APDU file in reverse order (bottom to top)
 ```
 
+## Supported applications
+
+- Exchange: swap, sell and fund flows, with the decoding of the partner payloads.
+- Solana (`CLA E0`):
+  - The commands are decoded, except the deprecated INS `01`, `02` and `03`, which stay raw.
+  - Transaction messages (legacy, v0 and v1) and off-chain messages are decoded.
+  - The instructions of the System, SPL Token, Associated Token Account, Compute Budget and Memo programs print in
+    clear text. For Token-2022, only TransferCheckedWithFee is decoded. The other instructions, including Stake and
+    Vote, print their raw data.
+  - The descriptors print as TLV with tag names. The tags of the generic clear signing substructures print as numbers,
+    and the IDL type pool, the account schema and the owner association value print as hex.
+  - dale cannot know which application receives an APDU with `CLA E0`. It decodes an APDU as a Solana one when the APDU
+    has the shape of one (see `SolanaFactory` in `src/dale/solana/solana.py`). INS `04`, `0B`, `0C` and `20` without
+    data are always decoded, so the same APDUs of other applications, such as the GET_CHALLENGE of Ethereum, print as
+    Solana ones. A descriptor (INS `21` to `2A`) is decoded when its first chunk holds the TLV that identifies it, for
+    example the structure type. An application that sends the same structure type is also decoded as Solana.
+    A response with a status word other than `9000` ends a payload in progress.
+
 ## File format
 
 DALE reads APDU files with the following content:
@@ -74,8 +92,9 @@ pytest
 ```
 
 `tests/test_decode.py` compares the DALE output with saved files. After a deliberate change to the output, regenerate
-them with `DALE_UPDATE_EXPECTED=1 pytest tests/test_decode.py` and review the diff. Its inputs are recorded from the
-app-exchange tests on Speculos with `tests/data/decode/record.sh`.
+them with `DALE_UPDATE_EXPECTED=1 pytest tests/test_decode.py` and review the diff. Its inputs are recorded on Speculos
+from the app-exchange tests with `tests/data/decode/record.sh`, and from the app-solana tests (`solana_*` folders) with
+`tests/data/decode/record_solana.sh`.
 
 Do not add real Ledger Live logs to this repository: they contain user data, such as xpubs, account IDs and the
 analytics user ID. The logs in `tests/data/ledger_live_logs/` are made up.

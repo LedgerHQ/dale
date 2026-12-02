@@ -1,0 +1,94 @@
+========================================================================================================================
+=> e00500000d038000002c800001f580003039
+SOLANA APDU | Instruction: 0x05 (GET_PUBKEY) - P1: 0x00 (NON_CONFIRM) - P2: 0x00 (P2_NONE)
+Request a public key
+    Derivation path: 44'/501'/12345'
+------------------------------------------------------------------------------------------------------------------------
+<= 21a36fe74e1234c35e62bfd700fd247b92c4d4e0e538401ac51f5c4ae97657a79000
+SUCCESS
+    Public key: 3GJzvStsiYZonWE7WTsmt1BpWXkfcgWMGinaDwNs9HBc
+    Public key (hex): 21a36fe74e1234c35e62bfd700fd247b92c4d4e0e538401ac51f5c4ae97657a7
+========================================================================================================================
+=> e00a00020e01038000002c800001f580003039
+SOLANA APDU | Instruction: 0x0a (START_GENERIC_CLEAR_SIGNING) - P1: 0x00 (NON_CONFIRM) - P2: 0x02 (P2_MORE)
+Start a generic clear signing session with a transaction
+    Chunk: 1, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e00a0001760100010221a36fe74e1234c35e62bfd700fd247b92c4d4e0e538401ac51f5c4ae97657a707070707070707070707070707070707070707070707070707070707070707070000000000000000000000000000000000000000000000000000000000000000010101000d07e803000000ca9a3b00000000
+SOLANA APDU | Instruction: 0x0a (START_GENERIC_CLEAR_SIGNING) - P1: 0x00 (NON_CONFIRM) - P2: 0x01 (P2_EXTEND)
+Start a generic clear signing session with a transaction
+    Chunk: 2, last one, payload assembled
+    Number of signers: 1
+    Derivation path: 44'/501'/12345'
+    Message version: legacy
+    Required signatures: 1
+    Readonly signed accounts: 0
+    Readonly unsigned accounts: 1
+    Blockhash: 11111111111111111111111111111111
+    Accounts (2):
+        0: 3GJzvStsiYZonWE7WTsmt1BpWXkfcgWMGinaDwNs9HBc [signer, writable]
+        1: US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx [readonly]
+    Instructions (1):
+        Instruction 0: Unknown program - not decoded
+            Program: US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx
+            Data: 07e803000000ca9a3b00000000
+            Instruction account 0: 3GJzvStsiYZonWE7WTsmt1BpWXkfcgWMGinaDwNs9HBc (account 0)
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> b0060b00ad01010102010211040000000212010013020002140101160400000000201547656e657269635f436c6561725f5369676e696e673002000831010b32012133210274f13b7525d70381b4518aee3e4f2186bc29d742b8f4a43ec2308271a3c0448b34010135010515453043022043577f849fc5289a6a99d08ba2bf86d91e8f9d9c64e3d61ac26894b176e7907c021f79f371637ec24a5be82d2a01ad6e2286daaf14efe2068407af502bb9056f4c
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+========================================================================================================================
+=> e0240000b40001010120070707070707070707070707070707070707070707070707070707070707070702010703085472616e7366657204064272696467650520a64e31b1c12a6f71380d645a9c6580352778b773edd9f25f567ada39983465d5060b04200301020312000103040701001546304402203485b2932b275cdcb7aef94ebb6af6879771eac9948e13d950465705cfbb431c02206938c5e80e777c3cf656a5b984389e6e6dc3a777dc94924f3a77f40c355c6478
+SOLANA APDU | Instruction: 0x24 (PROVIDE_INSTRUCTION_INFO) - P1: 0x00 (NON_CONFIRM) - P2: 0x00 (P2_NONE)
+Provide an instruction info descriptor
+    VERSION: 1
+    PROGRAM_ID: US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx
+    DISCRIMINATOR: 07
+    OPERATION_TYPE: 'Transfer'
+    PROGRAM_NAME: 'Bridge'
+    SUBSTRUCTURES_HASH: a64e31b1c12a6f71380d645a9c6580352778b773edd9f25f567ada39983465d5
+    IDL_TYPE_POOL: 0420030102031200010304
+    IDL_ROOT_TYPE: 0
+    SIGNATURE: 304402203485b2932b275cdcb7aef94ebb6af6879771eac9948e13d950465705cfbb431c02206938c5e80e777c3cf656a5b984389e6e6dc3a777dc94924f3a77f40c355c6478
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e025000023000001010101000206416d6f756e74030102040f000101010701010002020102040101
+SOLANA APDU | Instruction: 0x25 (PROVIDE_INSTRUCTION_SUBSTRUCTURE) - P1: 0x00 (NON_CONFIRM) - P2: 0x00 (P2_NONE)
+Provide an instruction substructure descriptor
+    Substructure type: 0x00 (DISPLAY_FIELD)
+    tag 0x00: 01
+    tag 0x01: 00
+    tag 0x02: 416d6f756e74
+    tag 0x03: 02
+    tag 0x04: 000101010701010002020102040101
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e00c000000
+SOLANA APDU | Instruction: 0x0c (FINALIZE_GENERIC_CLEAR_SIGNING) - P1: 0x00 (NON_CONFIRM) - P2: 0x00 (P2_NONE)
+Finalize the generic clear signing session
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e00b000000
+SOLANA APDU | Instruction: 0x0b (PROMPT_UI_DISPLAY) - P1: 0x00 (NON_CONFIRM) - P2: 0x00 (P2_NONE)
+Show the review of the generic clear signing session
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0ff000000
+------------------------------------------------------------------------------------------------------------------------
+<= 6d00
+=============================================
+Finished.

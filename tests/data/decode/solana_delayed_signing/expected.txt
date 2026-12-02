@@ -1,0 +1,80 @@
+========================================================================================================================
+=> e00500000d038000002c800001f580003039
+SOLANA APDU | Instruction: 0x05 (GET_PUBKEY) - P1: 0x00 (NON_CONFIRM) - P2: 0x00 (P2_NONE)
+Request a public key
+    Derivation path: 44'/501'/12345'
+------------------------------------------------------------------------------------------------------------------------
+<= 21a36fe74e1234c35e62bfd700fd247b92c4d4e0e538401ac51f5c4ae97657a79000
+SUCCESS
+    Public key: 3GJzvStsiYZonWE7WTsmt1BpWXkfcgWMGinaDwNs9HBc
+    Public key (hex): 21a36fe74e1234c35e62bfd700fd247b92c4d4e0e538401ac51f5c4ae97657a7
+========================================================================================================================
+=> e00801020e01038000002c800001f580003039
+SOLANA APDU | Instruction: 0x08 (SIGN_TRANSACTION_PREVIEW) - P1: 0x01 (CONFIRM) - P2: 0x02 (P2_MORE)
+Preview a transaction, to sign it later
+    Chunk: 1, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0080101960200010321a36fe74e1234c35e62bfd700fd247b92c4d4e0e538401ac51f5c4ae97657a7940268ac4c37ea0bc96c9c40ef33ace07a3034d650c43737fea9568b8c91da540000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001020200010c0200000080c3db7b00000000
+SOLANA APDU | Instruction: 0x08 (SIGN_TRANSACTION_PREVIEW) - P1: 0x01 (CONFIRM) - P2: 0x01 (P2_EXTEND)
+Preview a transaction, to sign it later
+    Chunk: 2, last one, payload assembled
+    Number of signers: 1
+    Derivation path: 44'/501'/12345'
+    Message version: legacy
+    Required signatures: 2
+    Readonly signed accounts: 0
+    Readonly unsigned accounts: 1
+    Blockhash: 11111111111111111111111111111111
+    Accounts (3):
+        0: 3GJzvStsiYZonWE7WTsmt1BpWXkfcgWMGinaDwNs9HBc [signer, writable]
+        1: AxmUF3qkdz1zs151Q5WttVMkFpFGQPwghZs4d1mwY55d [signer, writable]
+        2: 11111111111111111111111111111111 [readonly]
+    Instructions (1):
+        Instruction 0: System - Transfer
+            Program: 11111111111111111111111111111111
+            Amount: 2078000000 lamports (2.078000000 SOL)
+            From: 3GJzvStsiYZonWE7WTsmt1BpWXkfcgWMGinaDwNs9HBc (account 0)
+            To: AxmUF3qkdz1zs151Q5WttVMkFpFGQPwghZs4d1mwY55d (account 1)
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e00901020e01038000002c800001f580003039
+SOLANA APDU | Instruction: 0x09 (SIGN_TRANSACTION_DELAYED) - P1: 0x01 (CONFIRM) - P2: 0x02 (P2_MORE)
+Sign a previewed transaction (delayed signing)
+    Chunk: 1, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0090101960200010321a36fe74e1234c35e62bfd700fd247b92c4d4e0e538401ac51f5c4ae97657a7940268ac4c37ea0bc96c9c40ef33ace07a3034d650c43737fea9568b8c91da540000000000000000000000000000000000000000000000000000000000000000010101010101010101010101010101010101010101010101010101010101010101020200010c0200000080c3db7b00000000
+SOLANA APDU | Instruction: 0x09 (SIGN_TRANSACTION_DELAYED) - P1: 0x01 (CONFIRM) - P2: 0x01 (P2_EXTEND)
+Sign a previewed transaction (delayed signing)
+    Chunk: 2, last one, payload assembled
+    Number of signers: 1
+    Derivation path: 44'/501'/12345'
+    Message version: legacy
+    Required signatures: 2
+    Readonly signed accounts: 0
+    Readonly unsigned accounts: 1
+    Blockhash: 4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi
+    Accounts (3):
+        0: 3GJzvStsiYZonWE7WTsmt1BpWXkfcgWMGinaDwNs9HBc [signer, writable]
+        1: AxmUF3qkdz1zs151Q5WttVMkFpFGQPwghZs4d1mwY55d [signer, writable]
+        2: 11111111111111111111111111111111 [readonly]
+    Instructions (1):
+        Instruction 0: System - Transfer
+            Program: 11111111111111111111111111111111
+            Amount: 2078000000 lamports (2.078000000 SOL)
+            From: 3GJzvStsiYZonWE7WTsmt1BpWXkfcgWMGinaDwNs9HBc (account 0)
+            To: AxmUF3qkdz1zs151Q5WttVMkFpFGQPwghZs4d1mwY55d (account 1)
+------------------------------------------------------------------------------------------------------------------------
+<= b01eed269b0b76428a44e7bd9d2a4b8d8998e72baf8dddf790cecdf98f601bf616803d8575f5d0ccf53f5273880ebc911a4bd99203fbc3be947907927c33410a9000
+SUCCESS
+    Signature: 4XEP5yjC8831mjaZWT5wFUGJL1Y7wUWi5PGS9fXE7LTeKdVS2kDmGyCjjv99qhZvdRxkgYvRyKWSa29yqV2qFFZ3
+    Signature (hex): b01eed269b0b76428a44e7bd9d2a4b8d8998e72baf8dddf790cecdf98f601bf616803d8575f5d0ccf53f5273880ebc911a4bd99203fbc3be947907927c33410a
+=============================================
+Finished.

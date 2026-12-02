@@ -1,0 +1,37 @@
+========================================================================================================================
+=> e00500000d038000002c800001f580003039
+SOLANA APDU | Instruction: 0x05 (GET_PUBKEY) - P1: 0x00 (NON_CONFIRM) - P2: 0x00 (P2_NONE)
+Request a public key
+    Derivation path: 44'/501'/12345'
+------------------------------------------------------------------------------------------------------------------------
+<= 21a36fe74e1234c35e62bfd700fd247b92c4d4e0e538401ac51f5c4ae97657a79000
+SUCCESS
+    Public key: 3GJzvStsiYZonWE7WTsmt1BpWXkfcgWMGinaDwNs9HBc
+    Public key (hex): 21a36fe74e1234c35e62bfd700fd247b92c4d4e0e538401ac51f5c4ae97657a7
+========================================================================================================================
+=> e00701020e01038000002c800001f580003039
+SOLANA APDU | Instruction: 0x07 (SIGN_OFFCHAIN_MESSAGE) - P1: 0x01 (CONFIRM) - P2: 0x02 (P2_MORE)
+Sign an off-chain message
+    Chunk: 1, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e007010161ff736f6c616e61206f6666636861696e000000000000000000000000000000000000000000000000000000000000000000000121a36fe74e1234c35e62bfd700fd247b92c4d4e0e538401ac51f5c4ae97657a70c0054657374206d657373616765
+SOLANA APDU | Instruction: 0x07 (SIGN_OFFCHAIN_MESSAGE) - P1: 0x01 (CONFIRM) - P2: 0x01 (P2_EXTEND)
+Sign an off-chain message
+    Chunk: 2, last one, payload assembled
+    Number of signers: 1
+    Derivation path: 44'/501'/12345'
+    Off-chain message version: 0
+    Application domain: 0000000000000000000000000000000000000000000000000000000000000000
+    Format: 0 (RESTRICTED_ASCII)
+    Signer: 3GJzvStsiYZonWE7WTsmt1BpWXkfcgWMGinaDwNs9HBc
+    Text: 'Test message'
+------------------------------------------------------------------------------------------------------------------------
+<= 77cc65d492b4cb65cf583d9c3cc8029554b551370d751c19c6f7c4aeb2708c068dd36cd0b85471099c4af6a042b809bf4528d2b1783945f2065b4d78d39501069000
+SUCCESS
+    Signature: 3PvJM4wx8V5gNartWNAoWHTXyMFM7xY3Z8dB4kLzazwgfXNrK6GVujp4zdctTdLe7W2Y5i51aWT77FGK7u1uysuw
+    Signature (hex): 77cc65d492b4cb65cf583d9c3cc8029554b551370d751c19c6f7c4aeb2708c068dd36cd0b85471099c4af6a042b809bf4528d2b1783945f2065b4d78d3950106
+=============================================
+Finished.
