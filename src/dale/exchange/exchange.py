@@ -227,6 +227,8 @@ class ExchangeMemory:
     partner_curve: Optional[Curve] = None
     reconstructed_data: Optional[bytes] = None
     transaction: Optional[bytes] = None
+    # The application name in the coin configuration of the FROM currency: the application that signs
+    payer_appname: Optional[bytes] = None
 
     def reset(self):
         self.partner_full_credentials = None
@@ -234,10 +236,15 @@ class ExchangeMemory:
         self.partner_curve = None
         self.reconstructed_data = None
         self.transaction = None
+        self.payer_appname = None
 
 
 class ExchangeFactory(Factory):
-    memory = ExchangeMemory()
+    app_names = ("Exchange",)
+
+    def __init__(self) -> None:
+        # One memory for each run, so that nothing goes from one run to the next
+        self.memory = ExchangeMemory()
 
     def is_recognized(self, data: bytes, hint_chaining: bool) -> Tuple[bool, bool]:
         if data[0] != EXCHANGE_CLA:
@@ -886,6 +893,8 @@ class UnpackedDerivationPath:
 
 class CheckAddress(ExchangeCommand):
     summary: Optional[str] = None
+    # True for the coin configuration of the FROM currency, the one of the application that signs
+    is_payer = False
 
     def __init__(self, data: bytes, memory: ExchangeMemory):
         super().__init__(data)
@@ -920,6 +929,20 @@ class CheckAddress(ExchangeCommand):
 
         self.raw_derivation_path_length, self.raw_derivation_path, remaining_apdu = lv_digest(remaining_apdu)
         self.unpacked_derivation_path = UnpackedDerivationPath(self.raw_derivation_path)
+
+        # Exchange keeps the application name of every coin configuration except the payout one (TO currency of a
+        # swap). Legacy SELL and FUND send CHECK_ASSET_IN with INS 0x08, the value of CHECK_PAYOUT_ADDRESS.
+        legacy_sell_or_fund = self.subcommand in (SubCommand.SELL, SubCommand.FUND)
+        legacy_asset_in = self.ins == Ins.CHECK_PAYOUT_ADDRESS and legacy_sell_or_fund
+        # Kept in the memory only if the device accepts the configuration, see on_response
+        self._memory = memory
+        self._payer_appname: Optional[bytes] = None
+        if (self.is_payer or legacy_asset_in) and not self.error:
+            self._payer_appname = self.appname
+
+    def on_response(self, response: Response) -> None:
+        if response.code == 0x9000 and self._payer_appname is not None:
+            self._memory.payer_appname = self._payer_appname
 
     def __str__(self):
         strings = [
@@ -970,15 +993,18 @@ class CheckPayoutAddress(CheckAddress):
 
 
 class CheckAssetIn(CheckAddress):
-    summary = "Configuration for TO currency"
+    summary = "Configuration for FROM currency (sell and fund)"
+    is_payer = True
 
 
 class CheckRefundAddressAndDisplay(CheckAddress):
     summary = "Configuration for FROM currency. Start UI display if success."
+    is_payer = True
 
 
 class CheckRefundAddressNoDisplay(CheckAddress):
     summary = "Configuration for FROM currency"
+    is_payer = True
 
 
 class PromptUIDisplay(ExchangeCommand):
@@ -990,6 +1016,16 @@ class PromptUIDisplay(ExchangeCommand):
 
 
 class StartSigningTransaction(ExchangeCommand):
+    def __init__(self, data: bytes, memory: ExchangeMemory):
+        super().__init__(data)
+        self.payer_appname = memory.payer_appname
+
+    # On success, the device starts the application of the FROM currency
+    def suggested_app(self, response: Response) -> Optional[str]:
+        if response.code != 0x9000 or self.payer_appname is None:
+            return None
+        return self.payer_appname.decode("utf-8", errors="replace")
+
     def __str__(self):
         return "\n".join([
             super().__str__(),

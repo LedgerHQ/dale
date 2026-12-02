@@ -8,6 +8,10 @@ class INS:
     name: str
 
 
+# Returned by Command.suggested_app when the device goes back to the dashboard: no application runs
+DASHBOARD = ""
+
+
 class Command:
     def __init__(self, apdu: bytes):
         self.apdu = apdu
@@ -26,6 +30,17 @@ class Command:
     @property
     def next(self):
         return Response
+
+    # Called by the parser with the response, before suggested_app. For the commands that remember something only
+    # if the device accepted them.
+    def on_response(self, response: "Response") -> None:
+        pass
+
+    # The name of the application that the device runs after this command, as the device names it ("Solana",
+    # "Exchange", ...). The parser asks the factory of this application first for the next APDUs.
+    # None: no change. DASHBOARD: no application runs.
+    def suggested_app(self, response: "Response") -> Optional[str]:
+        return None
 
     def __str__(self):
         string = "\n".join([
@@ -54,6 +69,10 @@ class Response:
 
 
 class Factory:
+    # The names of the applications that this factory decodes, as the device names them.
+    # Empty for the factories that are not for an application.
+    app_names: Tuple[str, ...] = ()
+
     def is_recognized(self, data: bytes, hint_chaining: bool) -> Tuple[bool, bool]:
         return (True, False)
 

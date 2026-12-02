@@ -54,6 +54,14 @@ The defaults are different:
 The APDUs of the applications that are not selected print raw. The OS APDUs (`CLA B0` and the application opening) are
 always decoded.
 
+When several applications are selected, dale follows the application that runs, and tries its decoder first:
+- After a successful application opening (`E0 D8`): the opened application.
+- After a successful START_SIGNING_TRANSACTION: the application of the FROM coin configuration, which signs. This
+  configuration is in CHECK_REFUND_ADDRESS for a swap, and in CHECK_ASSET_IN for sell and fund.
+- After a successful application exit (`B0 A7`): no application. The decoders keep their usual order.
+
+The decoders of the other applications are still tried after it.
+
 ## Supported applications
 
 - Exchange: swap, sell and fund flows, with the decoding of the partner payloads.
