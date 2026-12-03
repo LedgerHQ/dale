@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Callable, Dict, Iterable, List, Optional
 
 from dale.base import Factory
+from dale.ethereum import EthereumFactory
 from dale.exchange import ExchangeFactory
 from dale.default_apdus import DefaultAPDUsFactory
 from dale.solana import SolanaFactory
@@ -20,11 +21,10 @@ APPS = ("exchange", "solana", "ethereum")
 COIN_APPS = ("solana", "ethereum")
 # The CLI value that loads all the applications, without the limit of one coin application. It is the CLI default.
 ALL = "all"
-# None: placeholder, the application can be selected but nothing is decoded yet
-APP_FACTORIES: Dict[str, Optional[Callable[[], Factory]]] = {
+APP_FACTORIES: Dict[str, Callable[[], Factory]] = {
     "exchange": ExchangeFactory,
     "solana": SolanaFactory,
-    "ethereum": None,
+    "ethereum": EthereumFactory,
 }
 
 
@@ -50,7 +50,7 @@ def build_factories(apps: Optional[Iterable[str]]) -> List[Factory]:
     factories: List[Factory] = []
     for app in APPS:
         factory = APP_FACTORIES[app]
-        if app in apps and factory is not None:
+        if app in apps:
             factories.append(factory())
     # The default APDUs do not overlap with the applications, and the last factory takes any APDU as raw
     factories.extend([DefaultAPDUsFactory(), Factory()])
@@ -68,7 +68,7 @@ def init_parser() -> ArgumentParser:
     parser.add_argument("--app", action="append", choices=APPS + (ALL,),
                         help="Application to decode. Repeat it to select several, with at most one of "
                              f"{', '.join(COIN_APPS)}.\n"
-                             f"Default: {ALL}, every application. ethereum is a placeholder: nothing is decoded")
+                             f"Default: {ALL}, every application")
     return parser
 
 

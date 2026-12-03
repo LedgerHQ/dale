@@ -1,0 +1,168 @@
+========================================================================================================================
+=> e0040001ff058000002c8000003c80000000000000000000000002f901500181eb8502540be40085174876e80082abe1940bb4d3e88243f4a057db77341e6916b0e449b15880b90124af68b302000000000000000000000000000000000000000000000000000000000002ae3c00000000000000000000000000000000000000000000000000000000006d504a000000000000000000000000dad77910dbdfde764fc21fcd4e74d71bbaca6d8d00000000000000000000000000000000000000000000000000000000672730af00000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000
+ETHEREUM APDU | Instruction: 0x04 (SIGN) - P1: 0x00 (FIRST_CHUNK) - P2: 0x01 (STORE_ONLY)
+Sign a transaction
+    Chunk: 1, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e00480016a0000000000000000418991da687cff5300959810a08c4ec183bb2a56dc82f5aac2b24f1106c2d983ac6f7a6b28700a236724d814000d0fd8c395fcf9f87c4424432ebf30c9479201d71c00000000000000000000000000000000000000000000000000000000000000c0
+ETHEREUM APDU | Instruction: 0x04 (SIGN) - P1: 0x80 (NEXT_CHUNK) - P2: 0x01 (STORE_ONLY)
+Sign a transaction
+    Chunk: 2, last one, payload assembled
+    Derivation path: 44'/60'/0'/0/0
+    Transaction type: EIP-1559 (dynamic fee) (0x02)
+    Chain ID: 1
+    Nonce: 235
+    Max priority fee per gas: 10000000000 wei (10 gwei)
+    Max fee per gas: 100000000000 wei (100 gwei)
+    Gas limit: 44001
+    To: 0x0bb4d3e88243f4a057db77341e6916b0e449b158
+    Value: 0 wei (0 of the native currency)
+    Data: 0xaf68b302000000000000000000000000000000000000000000000000000000000002ae3c00000000000000000000000000000000000000000000000000000000006d504a000000000000000000000000dad77910dbdfde764fc21fcd4e74d71bbaca6d8d00000000000000000000000000000000000000000000000000000000672730af00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000418991da687cff5300959810a08c4ec183bb2a56dc82f5aac2b24f1106c2d983ac6f7a6b28700a236724d814000d0fd8c395fcf9f87c4424432ebf30c9479201d71c00000000000000000000000000000000000000000000000000000000000000 (292 bytes)
+        Selector: 0xaf68b302
+    Access list: 0 entries
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> b0060b00a101010102010211040000000212010013020002140101160400000000200863616c6c646174613002000831010b32012133210381c0821e2a14ac2546fb0b9852f37ca2789d7d76483d79217fb36f51dce1e7b43401013501051546304402205305bdddad0284a2eac2a9be4cef6604ae9415c5f46883448f5f6325026234a3022001ed743bcf33cceb070fdd73c3d3fcc2cee5ab30a5c3eb7d2a8d21c6f58d493f
+DEFAULT APDU | CLA: 0xb0, INS: 0x06 (PKI_CERTIFICATE)
+Load a PKI certificate, which signs the descriptors that follow
+    Key usage: 0x0b (CALLDATA)
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+The device accepts or refuses the certificate
+SUCCESS
+========================================================================================================================
+=> e0260100da00d800010101010102140bb4d3e88243f4a057db77341e6916b0e449b1580304af68b3020420e36f52ece1b140cc39b41d11c604ef48d06126ca892bbae09914567080cb009c05096d696e7420504f41500604504f4150071c50726f6f66206f6620417474656e64616e63652050726f746f636f6c0808706f61702e78797a090a506f61704272696467650a0462209fb081ff4630440220039efa173863677858893d9f7c27f10e77a1cccaefa3fa59330eda075fb693aa02200bc4b4dc446c7f736076d7e90cede57f218fe47579d3205e20357ba7a04a08a2
+ETHEREUM APDU | Instruction: 0x26 (PROVIDE_OPERATION_INFO) - P1: 0x01 (FIRST_CHUNK) - P2: 0x00 (TRANSACTION)
+Provide the information of an operation
+    VERSION: 1
+    CHAIN_ID: 1
+    CONTRACT_ADDRESS: 0x0bb4d3e88243f4a057db77341e6916b0e449b158
+    SELECTOR: 0xaf68b302
+    FIELDS_HASH: e36f52ece1b140cc39b41d11c604ef48d06126ca892bbae09914567080cb009c
+    OPERATION_TYPE: 'mint POAP'
+    CREATOR_NAME: 'POAP'
+    CREATOR_LEGAL_NAME: 'Proof of Attendance Protocol'
+    CREATOR_URL: 'poap.xyz'
+    CONTRACT_NAME: 'PoapBridge'
+    DEPLOY_DATE: 1646305200
+    SIGNATURE: 30440220039efa173863677858893d9f7c27f10e77a1cccaefa3fa59330eda075fb693aa02200bc4b4dc446c7f736076d7e90cede57f218fe47579d3205e20357ba7a04a08a2
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e02801002e002c00010101084576656e74204944020100031a0001010115000101010101020120030a00010101020000040103
+ETHEREUM APDU | Instruction: 0x28 (PROVIDE_OPERATION_FIELD_DESC) - P1: 0x01 (FIRST_CHUNK) - P2: 0x00 (TRANSACTION)
+Provide the description of a field of an operation
+    VERSION: 1
+    NAME: 'Event ID'
+    PARAM_TYPE: 0x00 (RAW)
+    PARAM:
+        VERSION: 1
+        VALUE:
+            VERSION: 1
+            TYPE_FAMILY: 0x01 (UINT)
+            TYPE_SIZE: 32
+            PATH:
+                VERSION: 1
+                TUPLE: 0
+                LEAF: 0x03 (STATIC)
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e02801002e002c0001010108546f6b656e204944020100031a0001010115000101010101020120030a00010101020001040103
+ETHEREUM APDU | Instruction: 0x28 (PROVIDE_OPERATION_FIELD_DESC) - P1: 0x01 (FIRST_CHUNK) - P2: 0x00 (TRANSACTION)
+Provide the description of a field of an operation
+    VERSION: 1
+    NAME: 'Token ID'
+    PARAM_TYPE: 0x00 (RAW)
+    PARAM:
+        VERSION: 1
+        VALUE:
+            VERSION: 1
+            TYPE_FAMILY: 0x01 (UINT)
+            TYPE_SIZE: 32
+            PATH:
+                VERSION: 1
+                TUPLE: 1
+                LEAF: 0x03 (STATIC)
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e02801002b00290001010108526563656976657202010003170001010112000101010105030a00010101020002040103
+ETHEREUM APDU | Instruction: 0x28 (PROVIDE_OPERATION_FIELD_DESC) - P1: 0x01 (FIRST_CHUNK) - P2: 0x00 (TRANSACTION)
+Provide the description of a field of an operation
+    VERSION: 1
+    NAME: 'Receiver'
+    PARAM_TYPE: 0x00 (RAW)
+    PARAM:
+        VERSION: 1
+        VALUE:
+            VERSION: 1
+            TYPE_FAMILY: 0x05 (ADDRESS)
+            PATH:
+                VERSION: 1
+                TUPLE: 2
+                LEAF: 0x03 (STATIC)
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0280100380036000101010f45787069726174696f6e2074696d65020104031d0001010115000101010101020120030a00010101020003040103020100
+ETHEREUM APDU | Instruction: 0x28 (PROVIDE_OPERATION_FIELD_DESC) - P1: 0x01 (FIRST_CHUNK) - P2: 0x00 (TRANSACTION)
+Provide the description of a field of an operation
+    VERSION: 1
+    NAME: 'Expiration time'
+    PARAM_TYPE: 0x04 (DATETIME)
+    PARAM:
+        VERSION: 1
+        VALUE:
+            VERSION: 1
+            TYPE_FAMILY: 0x01 (UINT)
+            TYPE_SIZE: 32
+            PATH:
+                VERSION: 1
+                TUPLE: 3
+                LEAF: 0x03 (STATIC)
+        TYPE: 0x00 (UNIX)
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e02801002e002c00010101095369676e617475726502010003190001010114000101010107030c000101010200040300040104
+ETHEREUM APDU | Instruction: 0x28 (PROVIDE_OPERATION_FIELD_DESC) - P1: 0x01 (FIRST_CHUNK) - P2: 0x00 (TRANSACTION)
+Provide the description of a field of an operation
+    VERSION: 1
+    NAME: 'Signature'
+    PARAM_TYPE: 0x00 (RAW)
+    PARAM:
+        VERSION: 1
+        VALUE:
+            VERSION: 1
+            TYPE_FAMILY: 0x07 (BYTES)
+            PATH:
+                VERSION: 1
+                TUPLE: 4
+                REF: (empty)
+                LEAF: 0x04 (DYNAMIC)
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e004000200
+ETHEREUM APDU | Instruction: 0x04 (SIGN) - P1: 0x00 (FIRST_CHUNK) - P2: 0x02 (START_FLOW)
+Sign a transaction
+------------------------------------------------------------------------------------------------------------------------
+<= 0122aa26e149763cad872d11c21aa39a052613ae1de49dc2ed58b66723b39aa1660234439a5a9a5a5e115411002d47a217615d5304f8ee8ef39d44b35f02dd41559000
+SUCCESS
+    V: 0x01
+    R: 22aa26e149763cad872d11c21aa39a052613ae1de49dc2ed58b66723b39aa166
+    S: 0234439a5a9a5a5e115411002d47a217615d5304f8ee8ef39d44b35f02dd4155
+=============================================
+Finished.

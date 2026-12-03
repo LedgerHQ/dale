@@ -9,7 +9,8 @@ from dale.solana.message import (MessageError, format_derivation_path, parse_der
 from dale.solana.programs import (ASSOCIATED_TOKEN_PROGRAM, COMPUTE_BUDGET_PROGRAM, MEMO_PROGRAM, SPL_TOKEN_PROGRAM,
                                   SYSTEM_PROGRAM, TOKEN_2022_PROGRAM, decode_instruction)
 from dale.solana.tlv import (DYNAMIC_TOKEN_TAGS, ENUM_VARIANT_TAGS, TOKEN_ACCOUNT_STATE_TAGS, TRANSACTION_CHECK_TAGS,
-                             TRUSTED_NAME_TAGS, TRUSTED_NAME_TOKEN_ACCOUNT_TAGS, format_tlv, read_tlv)
+                             TRUSTED_NAME_TAGS, TRUSTED_NAME_TOKEN_ACCOUNT_TAGS, format_tlv)
+from dale.tlv import read_tlv
 from dale.utils import base58_encode
 
 SENDER = bytes([1] * 32)
