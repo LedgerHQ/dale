@@ -96,10 +96,10 @@ The decoders of the other applications are still tried after it.
   - An APDU is decoded as an Ethereum one when it has the shape of one (see `EthereumFactory` in
     `src/dale/ethereum/ethereum.py`):
     - INS `06` and `20` without data are always decoded.
-    - INS `02`, `04`, `08`, `0C` and `34` need a derivation path that the application can use: `44'/60'` (or
+    - INS `02`, `04`, `08`, `0C`, `18` and `34` need a derivation path that the application can use: `44'/60'` (or
       `44'/1'` for the testnets) or `45'`. INS `0E` needs the Ethereum 2 path `12381/3600`.
     - A descriptor is decoded when its first chunk holds its structure type or its version. A next chunk is decoded
-      when it continues a payload of the same handler (for INS `26`, `28` and `36`, the same P2).
+      when it continues a payload of the same handler (for INS `04`, `1C`, `26`, `28` and `36`, the same P2).
     - The EIP-712 V1 commands are decoded after a struct definition, and until the signature.
   - Like the application, a response with an error status word (other than `9000` and `911C`) ends the payload in
     progress and the EIP-712 V1 message. The payload received so far prints with the response, decoded as far as it

@@ -452,7 +452,7 @@ def format_value(kind: str, value: bytes) -> str:
     elif kind in (TRUSTED_NAME_TYPES, TRUSTED_NAME_SOURCES) and value:
         names = ENUM_NAMES[TRUSTED_NAME_TYPE if kind == TRUSTED_NAME_TYPES else TRUSTED_NAME_SOURCE]
         return ", ".join(f"0x{byte:02x} ({names.get(byte, 'UNRECOGNIZED')})" for byte in value)
-    elif kind == DERIVATION_PATH:
+    elif kind == DERIVATION_PATH and value:
         try:
             indexes, used = parse_derivation_path(value)
         except PathError:

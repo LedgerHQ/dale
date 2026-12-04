@@ -73,7 +73,7 @@ def printable_or_space(value: bytes) -> bool:
 def format_value(kind: str, value: bytes, enums: Optional[EnumNames] = None) -> str:
     if kind == TEXT and printable(value):
         return f"'{value.decode()}'"
-    elif enums is not None and kind in enums:
+    elif enums is not None and kind in enums and value:
         number = int.from_bytes(value, "big")
         return f"0x{number:02x} ({enums[kind].get(number, 'UNRECOGNIZED')})"
     elif kind == INTEGER and 0 < len(value) <= 8:

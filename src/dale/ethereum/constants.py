@@ -276,23 +276,36 @@ VERSION_MARKER_INS = (Ins.PROVIDE_ENUM_VALUE, Ins.PROVIDE_OPERATION_INFO, Ins.PR
                       Ins.PROVIDE_MAP_ENTRY)
 
 
+# The commands that refuse a position other than 0 (next chunk) and 1 (first chunk). The others take any other value as
+# a next chunk.
+STRICT_POSITION = {P_FIRST_TLV_CHUNK: True, 0x00: False}
+# The commands whose position is P1, and that also check that P2 is 0
+TLV_P1_P2_ZERO_INS = (Ins.PROVIDE_ENUM_VALUE, Ins.PROVIDE_MAP_ENTRY)
+# The commands whose position is P1 and that refuse any other value, with any P2 value that they serve
+TLV_P1_STRICT_INS = (Ins.SIGN_EIP7702_AUTHORIZATION,)
+
+
 def tlv_chunk_position(ins: int, p1: int, p2: int) -> Optional[bool]:
     """For the APDUs that carry a part of a TLV payload (size on 2 bytes, then the TLV): True if it is the first part,
-    False if it follows another, None if the APDU is not one of them."""
+    False if it follows another, None if the APDU is not one of them, or if the application refuses its parameters."""
     if ins == Ins.PROVIDE_ERC20_TOKEN_INFORMATION:
         return p2 != 0 if p1 == P1_ERC20_TLV else None
     elif ins == Ins.PROVIDE_NETWORK_INFO:
         return p1 == P_FIRST_TLV_CHUNK if p2 == P2_NETWORK_INFO else None
     elif ins == Ins.PROVIDE_TX_CHECK:
-        return p2 == P_FIRST_TLV_CHUNK if p1 == P1_TX_CHECK_DESCRIPTOR else None
+        return STRICT_POSITION.get(p2) if p1 == P1_TX_CHECK_DESCRIPTOR else None
     elif ins in (Ins.EIP712_STRUCT_DEF, Ins.EIP712_STRUCT_IMPL):
-        return p1 == P_FIRST_TLV_CHUNK if p2 == EIP712_V2 else None
+        return STRICT_POSITION.get(p1) if p2 == EIP712_V2 else None
     elif ins in (Ins.PROVIDE_OPERATION_INFO, Ins.PROVIDE_OPERATION_FIELD_DESC):
-        return p1 == P_FIRST_TLV_CHUNK if p2 in (P2_TRANSACTION, P2_EIP712) else None
+        return STRICT_POSITION.get(p1) if p2 in (P2_TRANSACTION, P2_EIP712) else None
     elif ins == Ins.PROVIDE_SAFE_ACCOUNT:
-        return p1 == P_FIRST_TLV_CHUNK if p2 in (P2_SAFE, P2_SIGNER) else None
+        return STRICT_POSITION.get(p1) if p2 in (P2_SAFE, P2_SIGNER) else None
     elif ins == Ins.PROVIDE_GATING:
         return p1 == P_FIRST_TLV_CHUNK if p2 == 0 else None
+    elif ins in TLV_P1_P2_ZERO_INS:
+        return STRICT_POSITION.get(p1) if p2 == 0 else None
+    elif ins in TLV_P1_STRICT_INS:
+        return STRICT_POSITION.get(p1)
     elif ins in TLV_P1_INS:
         return p1 == P_FIRST_TLV_CHUNK
     return None
@@ -300,7 +313,8 @@ def tlv_chunk_position(ins: int, p1: int, p2: int) -> Optional[bool]:
 
 # The commands whose P2 selects the handler of the payload. The application refuses a chunk whose handler is not the
 # one of the payload in progress.
-HANDLER_P2_INS = (Ins.PROVIDE_OPERATION_INFO, Ins.PROVIDE_OPERATION_FIELD_DESC, Ins.PROVIDE_SAFE_ACCOUNT)
+HANDLER_P2_INS = (Ins.SIGN, Ins.EIP712_STRUCT_IMPL, Ins.PROVIDE_OPERATION_INFO, Ins.PROVIDE_OPERATION_FIELD_DESC,
+                  Ins.PROVIDE_SAFE_ACCOUNT)
 
 
 def payload_handler(ins: int, p2: int) -> Tuple[int, ...]:

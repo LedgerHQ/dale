@@ -839,3 +839,55 @@ def test_eip712_calldata_info_flags_are_booleans():
 def test_sign_with_an_invalid_mode_is_not_taken():
     output = run_log((apdu(0x04, 0, 3, PATH + legacy_payload(chain_id=1)), "6b00"))
     assert "ETHEREUM APDU" not in output
+
+
+def test_a_sign_chunk_of_another_mode_does_not_continue_the_transaction():
+    # The application refuses a next chunk whose P2 is not the mode of the first one
+    payload = PATH + legacy_payload(chain_id=1)
+    output = run_log((apdu(0x04, 0, 0, payload[:30]), "9000"), (apdu(0x04, 0x80, 1, payload[30:]), "6b00"))
+    assert output.count("ETHEREUM APDU") == 1
+    assert output.count("Chunk: 2") == 0
+    output = run_log((apdu(0x04, 0, 1, payload[:30]), "9000"), (apdu(0x04, 0x80, 1, payload[30:]), "9000"))
+    assert "Chunk: 2, last one, payload assembled" in output
+
+
+def test_eip712_v1_field_value_does_not_continue_a_v2_values_payload():
+    body = tlv_payload(field(0x00, b"\x01"), field(0x03, b"x" * 20))
+    pairs = ((apdu(0x1C, 1, 0x02, body[:10]), "9000"), (apdu(0x1C, 0, 0xFF, b"\x02"), "6a80"))
+    assert run_log(*pairs).count("ETHEREUM APDU") == 1
+    # After a V1 struct definition, a V1 field value is an Ethereum APDU
+    v1 = ((apdu(0x1A, 0, 0x00, b"Mail"), "9000"),) + pairs
+    assert run_log(*v1).count("ETHEREUM APDU") == 3
+
+
+def test_a_v2_values_chunk_does_not_continue_an_eip712_v1_field_value():
+    body = tlv_payload(field(0x00, b"\x01"), field(0x03, b"x" * 20))
+    pairs = ((apdu(0x1A, 0, 0x00, b"Mail"), "9000"), (apdu(0x1C, 0xFF, 0xFF, b"\x00\x02"), "9000"),
+             (apdu(0x1C, 0, 0x02, body[10:]), "6a80"))
+    assert run_log(*pairs).count("ETHEREUM APDU") == 2
+
+
+def test_privacy_operation_needs_an_ethereum_path():
+    assert "PERFORM_PRIVACY_OPERATION" in run_log((apdu(0x18, 0, 0, PATH), "9000"))
+    assert "PERFORM_PRIVACY_OPERATION" in run_log((apdu(0x18, 1, 1, PATH + bytes(32)), "9000"))
+    assert "ETHEREUM APDU" not in run_log((apdu(0x18, 0, 0, SOLANA_PATH), "9000"))
+    assert "ETHEREUM APDU" not in run_log((apdu(0x18, 1, 1, SOLANA_PATH + bytes(32)), "9000"))
+
+
+def test_a_tlv_chunk_with_a_position_that_the_application_refuses_is_not_a_next_chunk():
+    safe = tlv_payload(field(0x01, b"\x27"), field(0x02, b"x" * 30))
+    enum = tlv_payload(field(0x00, b"\x01"), field(0x03, b"x" * 30))
+    check = tlv_payload(field(0x01, b"\x09"), field(0x02, b"x" * 30))
+    for first, bad, response in ((apdu(0x36, 1, 0, safe[:10]), apdu(0x36, 5, 0, safe[10:]), "6b00"),
+                                 (apdu(0x24, 1, 0, enum[:10]), apdu(0x24, 5, 0, enum[10:]), "6a86"),
+                                 (apdu(0x24, 1, 0, enum[:10]), apdu(0x24, 0, 5, enum[10:]), "6a86"),
+                                 (apdu(0x32, 0, 1, check[:10]), apdu(0x32, 0, 5, check[10:]), "6b00")):
+        assert run_log((first, "9000"), (bad, response)).count("ETHEREUM APDU") == 1
+
+
+def test_enum_value_and_map_entry_with_another_p2_are_not_taken():
+    body = tlv_payload(field(0x00, b"\x01"))
+    for ins in (0x24, 0x3A):
+        assert run_log((apdu(ins, 1, 0, body), "9000")).count("ETHEREUM APDU") == 1
+        assert "ETHEREUM APDU" not in run_log((apdu(ins, 1, 5, body), "6a86"))
+        assert "ETHEREUM APDU" not in run_log((apdu(ins, 5, 0, body), "6a86"))

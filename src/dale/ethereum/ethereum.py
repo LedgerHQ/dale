@@ -271,6 +271,12 @@ def payload_decoder(ins: int, p1: int, p2: int) -> Optional[PayloadDecoder]:
     return None if selector is None else selector(p1, p2)
 
 
+def never(p1: int, p2: int, lc: int) -> bool:
+    """For the commands that are always chunked: with the parameters that tlv_chunk_position refuses, the application
+    refuses them too, so they are not a whole command."""
+    return False
+
+
 # The P1, P2 and Lc that a command sent in one APDU must have to be taken: (p1, p2, lc) -> accepted. A command without
 # an entry is taken with any parameters.
 PARAMETER_CHECKS: Dict[int, Callable[[int, int, int], bool]] = {
@@ -291,6 +297,14 @@ PARAMETER_CHECKS: Dict[int, Callable[[int, int, int], bool]] = {
     Ins.PROVIDE_ERC20_TOKEN_INFORMATION: lambda p1, p2, lc: p1 == 0 and p2 == 0,
     Ins.PROVIDE_NFT_INFORMATION: lambda p1, p2, lc: p1 == 0 and p2 == 0,
     Ins.EIP712_FILTERING: lambda p1, p2, lc: p2 in P2_NAMES[Ins.EIP712_FILTERING],
+    Ins.EIP712_STRUCT_DEF: lambda p1, p2, lc: p2 != EIP712_V2,
+    Ins.EIP712_STRUCT_IMPL: lambda p1, p2, lc: p2 != EIP712_V2,
+    Ins.PROVIDE_ENUM_VALUE: never,
+    Ins.PROVIDE_MAP_ENTRY: never,
+    Ins.PROVIDE_OPERATION_INFO: never,
+    Ins.PROVIDE_OPERATION_FIELD_DESC: never,
+    Ins.PROVIDE_SAFE_ACCOUNT: never,
+    Ins.SIGN_EIP7702_AUTHORIZATION: never,
 }
 
 
@@ -404,7 +418,8 @@ class EthereumFactory(Factory):
 
     @staticmethod
     def _has_expected_path(ins: int, p2: int, payload: bytes) -> bool:
-        if ins == Ins.GET_PUBLIC_KEY or (ins == Ins.SIGN_EIP_712_MESSAGE and p2 in (EIP712_V0, EIP712_V1)):
+        if ins in (Ins.GET_PUBLIC_KEY, Ins.PERFORM_PRIVACY_OPERATION) or (
+                ins == Ins.SIGN_EIP_712_MESSAGE and p2 in (EIP712_V0, EIP712_V1)):
             return is_ethereum_derivation_path(payload)
         elif ins == Ins.GET_ETH2_PUBLIC_KEY:
             return is_ethereum_derivation_path(payload, ETH2_PATH_PREFIXES)

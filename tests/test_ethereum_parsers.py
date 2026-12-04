@@ -217,3 +217,15 @@ def test_truncated_derivation_path():
 ])
 def test_format_units(value, decimals, text):
     assert format_units(value, decimals) == text
+
+
+def test_an_empty_value_is_not_an_enum_variant():
+    from dale.ethereum import tlv
+    assert tlv.format_value(tlv.RISK, b"") == "(empty)"
+    assert tlv.format_value(tlv.PARAM_TYPE, b"") == "(empty)"
+    assert tlv.format_value(tlv.RISK, b"\x00").startswith("0x00 (")
+
+
+def test_an_empty_derivation_path_value_is_shown_as_empty():
+    from dale.ethereum import tlv
+    assert tlv.format_value(tlv.DERIVATION_PATH, b"") == "(empty)"
