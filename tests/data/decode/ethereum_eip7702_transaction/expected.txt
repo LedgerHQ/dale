@@ -1,0 +1,41 @@
+========================================================================================================================
+=> e0040000a0058000002c8000003c80000000000000000000000004f888018205390101825208941212121212121212121212121212121212121212872386f26fc1000080c0f85ef85c8094121212121212121212121212121212121212121282053901a0a24f35cafc6b408ce32539d4bd89a67edd4d6303fc676dfddf93b98405b7ee5ea0159456babe656692959ca3d829ca269e8f82387c91e40a33633d190dda7a3c5c
+ETHEREUM APDU | Instruction: 0x04 (SIGN) - P1: 0x00 (FIRST_CHUNK) - P2: 0x00 (BASIC)
+Sign a transaction
+    Derivation path: 44'/60'/0'/0/0
+    Transaction type: EIP-7702 (set code) (0x04)
+    Chain ID: 1
+    Nonce: 1337
+    Max priority fee per gas: 1 wei (0.000000001 gwei)
+    Max fee per gas: 1 wei (0.000000001 gwei)
+    Gas limit: 21000
+    To: 0x1212121212121212121212121212121212121212
+    Value: 10000000000000000 wei (0.01 of the native currency)
+    Data: (none)
+    Access list: 0 entries
+    Authorization list: 1 entries
+        0:
+            Chain ID: 0
+            Delegate address: 0x1212121212121212121212121212121212121212
+            Nonce: 1337
+            Y parity: 1
+            R: a24f35cafc6b408ce32539d4bd89a67edd4d6303fc676dfddf93b98405b7ee5e
+            S: 159456babe656692959ca3d829ca269e8f82387c91e40a33633d190dda7a3c5c
+------------------------------------------------------------------------------------------------------------------------
+<= 01859b648ed88f72e77aa562d1ca2cced9d658f4561474433f7bd7a4cb04fedd246ba3ffc633c6b3c08431930d1e6336bb4a98c24a7e3031b71f6f870c9c2130a19000
+SUCCESS
+    V: 0x01
+    R: 859b648ed88f72e77aa562d1ca2cced9d658f4561474433f7bd7a4cb04fedd24
+    S: 6ba3ffc633c6b3c08431930d1e6336bb4a98c24a7e3031b71f6f870c9c2130a1
+========================================================================================================================
+=> e002000015058000002c8000003c800000000000000000000000
+ETHEREUM APDU | Instruction: 0x02 (GET_PUBLIC_KEY) - P1: 0x00 (RETURN_ADDRESS) - P2: 0x00 (NO_CHAIN_CODE)
+Get the public key and the address of a derivation path
+    Derivation path: 44'/60'/0'/0/0
+------------------------------------------------------------------------------------------------------------------------
+<= 4104ef5b152e3f15eb0c50c9916161c2309e54bd87b9adce722d69716bcdef85f547678e15ab40a78919c7284e67a17ee9a96e8b9886b60f767d93023bac8dbc16e428446164373739313044624446644537363466433231464344344537344437316242414341364438449000
+SUCCESS
+    Public key: 04ef5b152e3f15eb0c50c9916161c2309e54bd87b9adce722d69716bcdef85f547678e15ab40a78919c7284e67a17ee9a96e8b9886b60f767d93023bac8dbc16e4
+    Address: 0xDad77910DbDFdE764fC21FCD4E74D71bBACA6D8D
+=============================================
+Finished.

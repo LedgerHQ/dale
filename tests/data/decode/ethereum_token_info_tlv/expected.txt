@@ -1,0 +1,61 @@
+========================================================================================================================
+=> b0060800a501010102010211040000000212010013020002140101160400000000200b45524332305f546f6b656e300200063101083201213321024cca8fad496aa5040a00a7eb2f5cc3b85376d88ba147a7d7054a99c64056188734010135010515473045022100b59ea8b958aa40578a6fbe9bbfb761020acd5dbd8aa863c11da17f42b2afde790220186316059efa58811337d47c7f815f772ea42bbbcea4ae123d1118c80588f5cb
+DEFAULT APDU | CLA: 0xb0, INS: 0x06 (PKI_CERTIFICATE)
+Load a PKI certificate, which signs the descriptors that follow
+    Key usage: 0x08 (COIN_META)
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+The device accepts or refuses the certificate
+SUCCESS
+========================================================================================================================
+=> e00a010182008001019002010103013c0408457468657265756d05045553444306010607192301012214a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4808473045022100a8594069eb0ca0eaa70cc4968edf92c65faf024f38a5d5a2c3814e224be5ea4e02200aaf034833aadc81040e92b1b1f3d1b2a2bbe0572afe238bb8ce00e2f7237b92
+ETHEREUM APDU | Instruction: 0x0a (PROVIDE_ERC20_TOKEN_INFORMATION) - P1: 0x01 (TLV_DESCRIPTOR) - P2: 0x01 (FIRST_CHUNK)
+Provide the information of an ERC-20 token
+    STRUCTURE_TYPE: 0x90 (DYNAMIC_TOKEN)
+    VERSION: 1
+    COIN_TYPE: 60
+    APPLICATION_NAME: 'Ethereum'
+    TICKER: 'USDC'
+    MAGNITUDE: 6
+    TUID:
+        CHAIN_ID: 1
+        ADDRESS: 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+    SIGNATURE: 3045022100a8594069eb0ca0eaa70cc4968edf92c65faf024f38a5d5a2c3814e224be5ea4e02200aaf034833aadc81040e92b1b1f3d1b2a2bbe0572afe238bb8ce00e2f7237b92
+------------------------------------------------------------------------------------------------------------------------
+<= 009000
+SUCCESS
+    Asset index: 0
+========================================================================================================================
+=> e004000086058000002c8000003c80000000000000000000000002f86e01820539844d7c6d00849c2a0700828ca794a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4880b844095ea7b3000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa9604500000000000000000000000000000000000000000000000000000000004c4b40c0
+ETHEREUM APDU | Instruction: 0x04 (SIGN) - P1: 0x00 (FIRST_CHUNK) - P2: 0x00 (BASIC)
+Sign a transaction
+    Derivation path: 44'/60'/0'/0/0
+    Transaction type: EIP-1559 (dynamic fee) (0x02)
+    Chain ID: 1
+    Nonce: 1337
+    Max priority fee per gas: 1300000000 wei (1.3 gwei)
+    Max fee per gas: 2620000000 wei (2.62 gwei)
+    Gas limit: 36007
+    To: 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+    Value: 0 wei (0 of the native currency)
+    Data: 0x095ea7b3000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa9604500000000000000000000000000000000000000000000000000000000004c4b40 (68 bytes)
+        Selector: 0x095ea7b3
+    Access list: 0 entries
+------------------------------------------------------------------------------------------------------------------------
+<= 006f224b3443750ced3e013ea30e6b29a02fb7d0d6de6688e47719f2435d3f52a0621d00983e01676938010ff812e13f9f15e2cd34d41cdb10a45a08b41363a02f9000
+SUCCESS
+    V: 0x00
+    R: 6f224b3443750ced3e013ea30e6b29a02fb7d0d6de6688e47719f2435d3f52a0
+    S: 621d00983e01676938010ff812e13f9f15e2cd34d41cdb10a45a08b41363a02f
+========================================================================================================================
+=> e002000015058000002c8000003c800000000000000000000000
+ETHEREUM APDU | Instruction: 0x02 (GET_PUBLIC_KEY) - P1: 0x00 (RETURN_ADDRESS) - P2: 0x00 (NO_CHAIN_CODE)
+Get the public key and the address of a derivation path
+    Derivation path: 44'/60'/0'/0/0
+------------------------------------------------------------------------------------------------------------------------
+<= 4104ef5b152e3f15eb0c50c9916161c2309e54bd87b9adce722d69716bcdef85f547678e15ab40a78919c7284e67a17ee9a96e8b9886b60f767d93023bac8dbc16e428446164373739313044624446644537363466433231464344344537344437316242414341364438449000
+SUCCESS
+    Public key: 04ef5b152e3f15eb0c50c9916161c2309e54bd87b9adce722d69716bcdef85f547678e15ab40a78919c7284e67a17ee9a96e8b9886b60f767d93023bac8dbc16e4
+    Address: 0xDad77910DbDFdE764fC21FCD4E74D71bBACA6D8D
+=============================================
+Finished.

@@ -156,8 +156,22 @@ Request the start of the paying coin application
 SUCCESS
 ========================================================================================================================
 => e004000036058000002c8000003c800000000000000000000000e080016494d692cb1346262f584d17b4b470954501f6715a828398968080018080
+ETHEREUM APDU | Instruction: 0x04 (SIGN) - P1: 0x00 (FIRST_CHUNK) - P2: 0x00 (BASIC)
+Sign a transaction
+    Derivation path: 44'/60'/0'/0/0
+    Transaction type: Legacy (0x00)
+    Chain ID: 1
+    Nonce: 0
+    Gas price: 1 wei (0.000000001 gwei)
+    Gas limit: 100
+    To: 0xd692cb1346262f584d17b4b470954501f6715a82
+    Value: 10000000 wei (0.00000000001 of the native currency)
+    Data: (none)
 ------------------------------------------------------------------------------------------------------------------------
 <= 05006001
+ERROR (0x6001 (MODE_CHECK_FAILED))
+    Swap common error code: 0x05
+    Swap application error code: 0x00 (DEFAULT)
 ========================================================================================================================
 => e002000300
 EXCHANGE APDU | Instruction: 0x02 (GET_VERSION) - Rate: 0x00 (FIXED) - Flow: 0x03 (SWAP_NG) - Extension: 0x00 (P2_NONE)

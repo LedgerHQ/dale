@@ -16,7 +16,8 @@ def test_default_is_all():
     assert "EXCHANGE APDU" in process_text(SWAP_TEXT)
     # All: both coin applications at the same time, which an explicit selection cannot do
     assert process_text(SWAP_TEXT, apps=None) == process_text(SWAP_TEXT)
-    assert process_text(SWAP_TEXT) == process_text(SWAP_TEXT, apps=("exchange", "solana"))
+    assert process_text(SWAP_TEXT) == process_text(SWAP_TEXT, apps=("exchange", "ethereum"))
+    assert "ETHEREUM APDU" in process_text(SWAP_TEXT)
     with pytest.raises(ValueError):
         process_text(SWAP_TEXT, apps=APPS)
 
@@ -34,7 +35,13 @@ def test_solana_only_does_not_decode_exchange():
     assert "START_NEW_TRANSACTION" not in output
 
 
-def test_ethereum_is_a_placeholder():
+def test_ethereum_decodes_the_coin_application_apdus_of_a_swap():
+    output = process_text(SWAP_TEXT, apps=("exchange", "ethereum"))
+    assert "ETHEREUM APDU | Instruction: 0x04 (SIGN)" in output
+    assert "ETHEREUM APDU" not in process_text(SWAP_TEXT, apps=("exchange", "solana"))
+
+
+def test_ethereum_does_not_decode_solana_apdus():
     assert process_text(SOLANA_TEXT, apps=("exchange", "ethereum")) == process_text(SOLANA_TEXT, apps=("exchange",))
 
 

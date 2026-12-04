@@ -1,0 +1,178 @@
+========================================================================================================================
+=> e01a0102ff0194000101015f000101010c454950373132446f6d61696e020c00010101046e616d65020105020f000101010776657273696f6e02010502120001010107636861696e496402010203012002190001010111766572696679696e67436f6e7472616374020103012e000101010a4174746163686d656e74020c00010101046e616d65020105020f000101010473697a65020102030102012c000101010b4174746163686d656e7473021a00010101046c6973740201000400050a4174746163686d656e740139000101010b4d61696c696e674c697374020c00010101046e616d65020105021900010101076d656d6265727302010004000506506572736f6e
+ETHEREUM APDU | Instruction: 0x1a (EIP712_STRUCT_DEF) - P1: 0x01 (FIRST_CHUNK) - P2: 0x02 (V2_SCHEMA)
+Send an EIP-712 struct definition
+    Chunk: 1, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e01a000297016700010101044d61696c0214000101010466726f6d0201000506506572736f6e02170001010102746f020100050b4d61696c696e674c69737402100001010108636f6e74656e7473020105021b0001010106617474616368020100050b4174746163686d656e7473012c0001010106506572736f6e020c00010101046e616d650201050211000101010777616c6c6574730201030400
+ETHEREUM APDU | Instruction: 0x1a (EIP712_STRUCT_DEF) - P1: 0x00 (NEXT_CHUNK) - P2: 0x02 (V2_SCHEMA)
+Send an EIP-712 struct definition
+    Chunk: 2, last one, payload assembled
+    VERSION: 1
+    STRUCT:
+        VERSION: 1
+        NAME: 'EIP712Domain'
+        FIELD:
+            VERSION: 1
+            NAME: 'name'
+            TYPE: 0x05 (STRING)
+        FIELD:
+            VERSION: 1
+            NAME: 'version'
+            TYPE: 0x05 (STRING)
+        FIELD:
+            VERSION: 1
+            NAME: 'chainId'
+            TYPE: 0x02 (UINT)
+            TYPE_SIZE: 32
+        FIELD:
+            VERSION: 1
+            NAME: 'verifyingContract'
+            TYPE: 0x03 (ADDRESS)
+    STRUCT:
+        VERSION: 1
+        NAME: 'Attachment'
+        FIELD:
+            VERSION: 1
+            NAME: 'name'
+            TYPE: 0x05 (STRING)
+        FIELD:
+            VERSION: 1
+            NAME: 'size'
+            TYPE: 0x02 (UINT)
+            TYPE_SIZE: 2
+    STRUCT:
+        VERSION: 1
+        NAME: 'Attachments'
+        FIELD:
+            VERSION: 1
+            NAME: 'list'
+            TYPE: 0x00 (STRUCT)
+            ARRAY_DIM: dynamic
+            STRUCT_NAME: 'Attachment'
+    STRUCT:
+        VERSION: 1
+        NAME: 'MailingList'
+        FIELD:
+            VERSION: 1
+            NAME: 'name'
+            TYPE: 0x05 (STRING)
+        FIELD:
+            VERSION: 1
+            NAME: 'members'
+            TYPE: 0x00 (STRUCT)
+            ARRAY_DIM: dynamic
+            STRUCT_NAME: 'Person'
+    STRUCT:
+        VERSION: 1
+        NAME: 'Mail'
+        FIELD:
+            VERSION: 1
+            NAME: 'from'
+            TYPE: 0x00 (STRUCT)
+            STRUCT_NAME: 'Person'
+        FIELD:
+            VERSION: 1
+            NAME: 'to'
+            TYPE: 0x00 (STRUCT)
+            STRUCT_NAME: 'MailingList'
+        FIELD:
+            VERSION: 1
+            NAME: 'contents'
+            TYPE: 0x05 (STRING)
+        FIELD:
+            VERSION: 1
+            NAME: 'attach'
+            TYPE: 0x00 (STRUCT)
+            STRUCT_NAME: 'Attachments'
+    STRUCT:
+        VERSION: 1
+        NAME: 'Person'
+        FIELD:
+            VERSION: 1
+            NAME: 'name'
+            TYPE: 0x05 (STRING)
+        FIELD:
+            VERSION: 1
+            NAME: 'wallets'
+            TYPE: 0x03 (ADDRESS)
+            ARRAY_DIM: dynamic
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e01c0102ff011b00010101044d61696c02148000002c8000003c80000000000000000000000003320014436f6d706c65782053747275637473204d61696c0001310001010014cccccccccccccccccccccccccccccccccccccccc0481c501330003436f77012c0014cd2a3d9f938e13cd947ec05abc7fe734df8dd8260014deadbeefdeadbeefdeadbeefdeadbeefdeadbeef0163000974657374206c697374015601330003426f62012c0014bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb0014b0b0b0b0b0b0b000000000000000000000000000011f0005416c69636501160014b0bdabea57b0bdabea57b0bdabea57b0bdabea57000b48656c6c6f2c20426f6221
+ETHEREUM APDU | Instruction: 0x1c (EIP712_STRUCT_IMPL) - P1: 0x01 (FIRST_CHUNK) - P2: 0x02 (V2_VALUES)
+Send an EIP-712 struct implementation
+    Chunk: 1, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e01c00021e011c011a010a00056669727374000164010c00067365636f6e6400020d48
+ETHEREUM APDU | Instruction: 0x1c (EIP712_STRUCT_IMPL) - P1: 0x00 (NEXT_CHUNK) - P2: 0x02 (V2_VALUES)
+Send an EIP-712 struct implementation
+    Chunk: 2, last one, payload assembled
+    VERSION: 1
+    PRIMARY_TYPE: 'Mail'
+    DERIVATION_PATH: 44'/60'/0'/0/0
+    DOMAIN:
+        LEAF: 436f6d706c65782053747275637473204d61696c ('Complex Structs Mail')
+        LEAF: 31
+        LEAF: 01
+        LEAF: cccccccccccccccccccccccccccccccccccccccc
+    MESSAGE:
+        SEQ:
+            LEAF: 436f77 ('Cow')
+            SEQ:
+                LEAF: cd2a3d9f938e13cd947ec05abc7fe734df8dd826
+                LEAF: deadbeefdeadbeefdeadbeefdeadbeefdeadbeef
+        SEQ:
+            LEAF: 74657374206c697374 ('test list')
+            SEQ:
+                SEQ:
+                    LEAF: 426f62 ('Bob')
+                    SEQ:
+                        LEAF: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                        LEAF: b0b0b0b0b0b0b000000000000000000000000000
+                SEQ:
+                    LEAF: 416c696365 ('Alice')
+                    SEQ:
+                        LEAF: b0bdabea57b0bdabea57b0bdabea57b0bdabea57
+        LEAF: 48656c6c6f2c20426f6221 ('Hello, Bob!')
+        SEQ:
+            SEQ:
+                SEQ:
+                    LEAF: 6669727374 ('first')
+                    LEAF: 64
+                SEQ:
+                    LEAF: 7365636f6e64 ('second')
+                    LEAF: 0d48
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e00c000200
+ETHEREUM APDU | Instruction: 0x0c (SIGN_EIP_712_MESSAGE) - P1: 0x00 - P2: 0x02 (V2)
+Sign an EIP-712 typed data message
+------------------------------------------------------------------------------------------------------------------------
+<= 1ccce2e63aaac6a5f9a74684d8fdddcbc7f3b27aa17235bfab89226821ead933b63f3c93977abcc3f8cc9a3dc1ecc02dbca14aca1a6ecb2fb6ca3d7c713ace1ec49000
+SUCCESS
+    V: 0x1c
+    R: cce2e63aaac6a5f9a74684d8fdddcbc7f3b27aa17235bfab89226821ead933b6
+    S: 3f3c93977abcc3f8cc9a3dc1ecc02dbca14aca1a6ecb2fb6ca3d7c713ace1ec4
+========================================================================================================================
+=> e002000015058000002c8000003c800000000000000000000000
+ETHEREUM APDU | Instruction: 0x02 (GET_PUBLIC_KEY) - P1: 0x00 (RETURN_ADDRESS) - P2: 0x00 (NO_CHAIN_CODE)
+Get the public key and the address of a derivation path
+    Derivation path: 44'/60'/0'/0/0
+------------------------------------------------------------------------------------------------------------------------
+<= 4104ef5b152e3f15eb0c50c9916161c2309e54bd87b9adce722d69716bcdef85f547678e15ab40a78919c7284e67a17ee9a96e8b9886b60f767d93023bac8dbc16e428446164373739313044624446644537363466433231464344344537344437316242414341364438449000
+SUCCESS
+    Public key: 04ef5b152e3f15eb0c50c9916161c2309e54bd87b9adce722d69716bcdef85f547678e15ab40a78919c7284e67a17ee9a96e8b9886b60f767d93023bac8dbc16e4
+    Address: 0xDad77910DbDFdE764fC21FCD4E74D71bBACA6D8D
+=============================================
+Finished.

@@ -32,7 +32,7 @@ options:
   --reverse             Read APDU file in reverse order (bottom to top)
   --app {exchange,solana,ethereum,all}
                         Application to decode. Repeat it to select several, with at most one of solana, ethereum.
-                        Default: all, every application. ethereum is a placeholder: nothing is decoded
+                        Default: all, every application
 ```
 
 ## Application selection
@@ -44,7 +44,7 @@ the APDUs:
 - Web version: the checkboxes below the file button.
 
 You can select Exchange, and at most one of Solana and Ethereum (for a swap, select Exchange and the application of the
-swapped coin). Ethereum is a placeholder: its APDUs print raw.
+swapped coin).
 
 The defaults are different:
 - Command line: `all`, every application. Then an APDU that several applications can take goes to the first one in
@@ -81,6 +81,29 @@ The decoders of the other applications are still tried after it.
     example the structure type. An application that sends the same structure type is also decoded as Solana.
     To prevent this, do not select Solana (see [Application selection](#application-selection)).
     A response with a status word other than `9000` ends a payload in progress.
+- Ethereum (`CLA E0`):
+  - The commands are decoded, except the network icon (INS `30`, P2 `01`), which stays raw.
+  - Transactions (legacy, EIP-2930, EIP-1559 and EIP-7702) are decoded from their RLP. The calldata prints as hex,
+    with its selector. An RLP encoding that is not canonical, and a legacy transaction without EIP-155 replay
+    protection, which the application refuses, print as a warning.
+  - Personal messages, EIP-712 V0, V1 (struct definitions, values and filters) and V2 (schema and values) are decoded.
+  - The descriptors print as TLV with tag names, including the parameters of the generic clear signing fields. A tag
+    that the parser of the descriptor does not have prints as `tag 0x..`, and a value of a length that the application
+    refuses prints as hex with the reason.
+  - The data that the application ignores, such as extra bytes after a derivation path, prints as `Ignored data`.
+  - Addresses print in lowercase: the EIP-55 checksum is not applied.
+  - The swap errors (status word `6001`) print their error codes.
+  - An APDU is decoded as an Ethereum one when it has the shape of one (see `EthereumFactory` in
+    `src/dale/ethereum/ethereum.py`):
+    - INS `06` and `20` without data are always decoded.
+    - INS `02`, `04`, `08`, `0C`, `18` and `34` need a derivation path that the application can use: `44'/60'` (or
+      `44'/1'` for the testnets) or `45'`. INS `0E` needs the Ethereum 2 path `12381/3600`.
+    - A descriptor is decoded when its first chunk holds its structure type or its version. A next chunk is decoded
+      when it continues a payload of the same handler (for INS `04`, `1C`, `26`, `28` and `36`, the same P2).
+    - The EIP-712 V1 commands are decoded after a struct definition, and until the signature.
+  - Like the application, a response with an error status word (other than `9000` and `911C`) ends the payload in
+    progress and the EIP-712 V1 message. The payload received so far prints with the response, decoded as far as it
+    goes.
 
 ## File format
 
@@ -125,8 +148,9 @@ pytest
 
 `tests/test_decode.py` compares the DALE output with saved files. After a deliberate change to the output, regenerate
 them with `DALE_UPDATE_EXPECTED=1 pytest tests/test_decode.py` and review the diff. Its inputs are recorded on Speculos
-from the app-exchange tests with `tests/data/decode/record.sh`, and from the app-solana tests (`solana_*` folders) with
-`tests/data/decode/record_solana.sh`.
+from the app-exchange tests with `tests/data/decode/record.sh`, from the app-solana tests (`solana_*` folders) with
+`tests/data/decode/record_solana.sh`, and from the app-ethereum tests (`ethereum_*` folders) with
+`tests/data/decode/record_ethereum.sh`.
 
 Do not add real Ledger Live logs to this repository: they contain user data, such as xpubs, account IDs and the
 analytics user ID. The logs in `tests/data/ledger_live_logs/` are made up.
