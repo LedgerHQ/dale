@@ -1,8 +1,9 @@
 """Full decoding of recorded APDU exchanges, compared with the saved DALE output.
 
 Each folder in data/decode/ holds the input (apdus.txt) and the expected DALE output (expected.txt).
-The inputs are recorded from ragger tests on Speculos: the app-exchange tests with data/decode/record.sh, and the
-app-solana tests (solana_* folders) with data/decode/record_solana.sh. Each script names the test behind each folder.
+The inputs are recorded from ragger tests on Speculos: the app-exchange tests with data/decode/record.sh, the
+app-solana tests (solana_* folders) with data/decode/record_solana.sh, and the app-ethereum tests (ethereum_* folders)
+with data/decode/record_ethereum.sh. Each script names the test behind each folder.
 They use the Speculos seed and the Ledger TEST keys: do not add inputs that contain user data.
 
 After a deliberate change to the DALE output, regenerate the expected files and review the diff:

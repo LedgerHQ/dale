@@ -9,7 +9,8 @@ from dale.solana.message import (MessageError, format_derivation_path, parse_der
 from dale.solana.programs import (ASSOCIATED_TOKEN_PROGRAM, COMPUTE_BUDGET_PROGRAM, MEMO_PROGRAM, SPL_TOKEN_PROGRAM,
                                   SYSTEM_PROGRAM, TOKEN_2022_PROGRAM, decode_instruction)
 from dale.solana.tlv import (DYNAMIC_TOKEN_TAGS, ENUM_VARIANT_TAGS, TOKEN_ACCOUNT_STATE_TAGS, TRANSACTION_CHECK_TAGS,
-                             TRUSTED_NAME_TAGS, TRUSTED_NAME_TOKEN_ACCOUNT_TAGS, format_tlv, read_tlv)
+                             TRUSTED_NAME_TAGS, TRUSTED_NAME_TOKEN_ACCOUNT_TAGS, format_tlv)
+from dale.tlv import read_tlv
 from dale.utils import base58_encode
 
 SENDER = bytes([1] * 32)
@@ -240,3 +241,10 @@ def test_tlv_value_kinds_follow_the_spec():
         "STRUCT_TYPE: 0x15 (TOKEN_ACCOUNT_STATE)", "CHALLENGE: 0x0000002a"]
     additional_data = bytes([0x81, 0x85, 1, 0])
     assert format_tlv(additional_data, TRANSACTION_CHECK_TAGS, 0) == ["ADDITIONAL_DATA: 00"]
+
+
+def test_an_empty_enum_value_is_not_the_first_variant():
+    from dale.tlv import format_value
+    enums = {"kind": {0: "FIRST"}}
+    assert format_value("kind", b"", enums) == "(empty)"
+    assert format_value("kind", b"\x00", enums) == "0x00 (FIRST)"

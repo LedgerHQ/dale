@@ -1,13 +1,13 @@
 from enum import IntEnum
-from typing import Callable, Dict, List, NamedTuple, Optional, Tuple, Type
+from typing import Callable, Dict, List, Optional, Tuple, Type
 
-from dale.base import Command, Factory, Response
-
+from dale.base import ChunkInfo, Command, Factory, Response
+from dale.tlv import read_tlv
 from . import tlv
 from .message import (HARDENED, Account, Message, MessageError, OffchainMessage, format_derivation_path,
                       parse_derivation_path, parse_message, parse_offchain_message)
 from .programs import decode_instruction
-from ..display import item_str, summary, title
+from ..display import item_str, status_word_text, summary, swap_error_lines, title
 from ..utils import base58_encode
 
 SOLANA_CLA = 0xE0
@@ -208,17 +208,11 @@ def looks_like_descriptor_start(ins: int, p1: int, payload: bytes) -> bool:
         return payload == b"\x00"
     elif ins == Ins.PROVIDE_INSTRUCTION_SUBSTRUCTURE:
         # The substructure type is the first byte, and again in the TLV that follows
-        fields, _ = tlv.read_tlv(payload[1:])
+        fields, _ = read_tlv(payload[1:])
         return len(payload) >= 2 and (0x01, payload[:1]) in fields
     # The first chunk can end in the middle of a TLV: the TLVs read before that point are enough
-    fields, _ = tlv.read_tlv(payload)
+    fields, _ = read_tlv(payload)
     return DESCRIPTOR_MARKERS[ins] in fields
-
-
-class ChunkInfo(NamedTuple):
-    received: int
-    more: bool
-    payload: Optional[bytes]
 
 
 class SolanaFactory(Factory):
@@ -289,10 +283,6 @@ class SolanaFactory(Factory):
         return command_class(data, chunk, self._reset)
 
 
-def status_word_text(code: int) -> str:
-    return f"0x{code:04x} ({STATUS_WORDS.get(code, 'UNKNOWN')})"
-
-
 class SolanaResponse(Response):
     expected_data_length: Optional[int] = None
 
@@ -319,18 +309,13 @@ class SolanaResponse(Response):
         return []
 
     def describe_swap_error(self) -> List[str]:
-        name = SWAP_APPLICATION_ERRORS.get(self.data[1], "UNKNOWN")
-        lines = [item_str(1, "Swap common error code", f"0x{self.data[0]:02x}"),
-                 item_str(1, "Swap application error code", f"0x{self.data[1]:02x} ({name})")]
-        if len(self.data) > 2:
-            lines.append(item_str(1, "Swap error text", repr(self.data[2:].decode("utf-8", errors="replace"))))
-        return lines
+        return swap_error_lines(self.data, SWAP_APPLICATION_ERRORS)
 
     def __str__(self):
         if self.code == 0x9000:
             result = "SUCCESS"
         else:
-            result = f"ERROR ({status_word_text(self.code)})"
+            result = f"ERROR ({status_word_text(self.code, STATUS_WORDS)})"
         return "\n".join([super().__str__(), result] + self.lines)
 
 

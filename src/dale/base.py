@@ -1,11 +1,23 @@
 from dataclasses import dataclass
-from typing import Optional, Tuple
+from typing import NamedTuple, Optional, Tuple
 
 
 @dataclass(frozen=True)
 class INS:
     value: int
     name: str
+
+
+class ChunkInfo(NamedTuple):
+    """The state of a payload sent in several APDUs, after one of them"""
+    # The number of APDUs of the payload received so far
+    received: int
+    # More APDUs follow
+    more: bool
+    # The whole payload, once the last APDU is received
+    payload: Optional[bytes]
+    # The bytes of the payload received so far
+    assembled: bytes = b""
 
 
 # Returned by Command.suggested_app when the device goes back to the dashboard: no application runs

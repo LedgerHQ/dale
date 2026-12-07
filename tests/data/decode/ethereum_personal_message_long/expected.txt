@@ -1,0 +1,98 @@
+========================================================================================================================
+=> e002000015058000002c8000003c800000000000000000000000
+ETHEREUM APDU | Instruction: 0x02 (GET_PUBLIC_KEY) - P1: 0x00 (RETURN_ADDRESS) - P2: 0x00 (NO_CHAIN_CODE)
+Get the public key and the address of a derivation path
+    Derivation path: 44'/60'/0'/0/0
+------------------------------------------------------------------------------------------------------------------------
+<= 4104ef5b152e3f15eb0c50c9916161c2309e54bd87b9adce722d69716bcdef85f547678e15ab40a78919c7284e67a17ee9a96e8b9886b60f767d93023bac8dbc16e428446164373739313044624446644537363466433231464344344537344437316242414341364438449000
+SUCCESS
+    Public key: 04ef5b152e3f15eb0c50c9916161c2309e54bd87b9adce722d69716bcdef85f547678e15ab40a78919c7284e67a17ee9a96e8b9886b60f767d93023bac8dbc16e4
+    Address: 0xDad77910DbDFdE764fC21FCD4E74D71bBACA6D8D
+========================================================================================================================
+=> e0080000ff058000002c8000003c800000000000000000000000000008e84c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f
+ETHEREUM APDU | Instruction: 0x08 (SIGN_PERSONAL_MESSAGE) - P1: 0x00 (FIRST_CHUNK) - P2: 0x00
+Sign a personal message (EIP-191)
+    Chunk: 1, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0088000ff72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c2063
+ETHEREUM APDU | Instruction: 0x08 (SIGN_PERSONAL_MESSAGE) - P1: 0x80 (NEXT_CHUNK) - P2: 0x00
+Sign a personal message (EIP-191)
+    Chunk: 2, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0088000ff6f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e
+ETHEREUM APDU | Instruction: 0x08 (SIGN_PERSONAL_MESSAGE) - P1: 0x80 (NEXT_CHUNK) - P2: 0x00
+Sign a personal message (EIP-191)
+    Chunk: 3, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0088000ff204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d6574
+ETHEREUM APDU | Instruction: 0x08 (SIGN_PERSONAL_MESSAGE) - P1: 0x80 (NEXT_CHUNK) - P2: 0x00
+Sign a personal message (EIP-191)
+    Chunk: 4, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0088000ff2c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c
+ETHEREUM APDU | Instruction: 0x08 (SIGN_PERSONAL_MESSAGE) - P1: 0x80 (NEXT_CHUNK) - P2: 0x00
+Sign a personal message (EIP-191)
+    Chunk: 5, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0088000ff69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f72207369742061
+ETHEREUM APDU | Instruction: 0x08 (SIGN_PERSONAL_MESSAGE) - P1: 0x80 (NEXT_CHUNK) - P2: 0x00
+Sign a personal message (EIP-191)
+    Chunk: 6, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0088000ff6d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e67
+ETHEREUM APDU | Instruction: 0x08 (SIGN_PERSONAL_MESSAGE) - P1: 0x80 (NEXT_CHUNK) - P2: 0x00
+Sign a personal message (EIP-191)
+    Chunk: 7, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0088000ff20656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f72207369
+ETHEREUM APDU | Instruction: 0x08 (SIGN_PERSONAL_MESSAGE) - P1: 0x80 (NEXT_CHUNK) - P2: 0x00
+Sign a personal message (EIP-191)
+    Chunk: 8, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0088000ff7420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363696e6720656c69742e204c6f72656d20697073756d20646f6c6f722073697420616d65742c20636f6e73656374657475722061646970697363
+ETHEREUM APDU | Instruction: 0x08 (SIGN_PERSONAL_MESSAGE) - P1: 0x80 (NEXT_CHUNK) - P2: 0x00
+Sign a personal message (EIP-191)
+    Chunk: 9, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e00880000a696e6720656c69742e20
+ETHEREUM APDU | Instruction: 0x08 (SIGN_PERSONAL_MESSAGE) - P1: 0x80 (NEXT_CHUNK) - P2: 0x00
+Sign a personal message (EIP-191)
+    Chunk: 10, last one, payload assembled
+    Derivation path: 44'/60'/0'/0/0
+    Message length: 2280
+    Message: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. '
+------------------------------------------------------------------------------------------------------------------------
+<= 1b6c58e1a5efcf1c28860bb2b06426bd5c3acda6afa4187cfb83646b3579a5031c37b947a7a15e0c0fff4fca156fddb1992fb9455f43508509330f0bab2145df709000
+SUCCESS
+    V: 0x1b
+    R: 6c58e1a5efcf1c28860bb2b06426bd5c3acda6afa4187cfb83646b3579a5031c
+    S: 37b947a7a15e0c0fff4fca156fddb1992fb9455f43508509330f0bab2145df70
+=============================================
+Finished.

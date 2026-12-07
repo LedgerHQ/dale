@@ -1,0 +1,264 @@
+========================================================================================================================
+=> e01a0102ff013b000101014e000101010c454950373132446f6d61696e020c00010101046e616d6502010502120001010107636861696e496402010203012002190001010111766572696679696e67436f6e74726163740201030181b900010101045465737402110001010106616d6f756e74020102030120020d00010101056c6162656c020105021000010101036964730201020301010400020c0001010104626c6f6202010702130001010108646561646c696e6502010203012002110001010106706572696f6402010203010402110001010109726563697069656e74020103020f00010101046d6f6465020102030101020c0001010104666c61670201040212
+ETHEREUM APDU | Instruction: 0x1a (EIP712_STRUCT_DEF) - P1: 0x01 (FIRST_CHUNK) - P2: 0x02 (V2_SCHEMA)
+Send an EIP-712 struct definition
+    Chunk: 1, more APDUs follow
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e01a00023e00010101046974656d02010005044974656d012a00010101044974656d021000010101057072696365020102030120020d0001010105746f6b656e020103
+ETHEREUM APDU | Instruction: 0x1a (EIP712_STRUCT_DEF) - P1: 0x00 (NEXT_CHUNK) - P2: 0x02 (V2_SCHEMA)
+Send an EIP-712 struct definition
+    Chunk: 2, last one, payload assembled
+    VERSION: 1
+    STRUCT:
+        VERSION: 1
+        NAME: 'EIP712Domain'
+        FIELD:
+            VERSION: 1
+            NAME: 'name'
+            TYPE: 0x05 (STRING)
+        FIELD:
+            VERSION: 1
+            NAME: 'chainId'
+            TYPE: 0x02 (UINT)
+            TYPE_SIZE: 32
+        FIELD:
+            VERSION: 1
+            NAME: 'verifyingContract'
+            TYPE: 0x03 (ADDRESS)
+    STRUCT:
+        VERSION: 1
+        NAME: 'Test'
+        FIELD:
+            VERSION: 1
+            NAME: 'amount'
+            TYPE: 0x02 (UINT)
+            TYPE_SIZE: 32
+        FIELD:
+            VERSION: 1
+            NAME: 'label'
+            TYPE: 0x05 (STRING)
+        FIELD:
+            VERSION: 1
+            NAME: 'ids'
+            TYPE: 0x02 (UINT)
+            TYPE_SIZE: 1
+            ARRAY_DIM: dynamic
+        FIELD:
+            VERSION: 1
+            NAME: 'blob'
+            TYPE: 0x07 (BYTES_DYN)
+        FIELD:
+            VERSION: 1
+            NAME: 'deadline'
+            TYPE: 0x02 (UINT)
+            TYPE_SIZE: 32
+        FIELD:
+            VERSION: 1
+            NAME: 'period'
+            TYPE: 0x02 (UINT)
+            TYPE_SIZE: 4
+        FIELD:
+            VERSION: 1
+            NAME: 'recipient'
+            TYPE: 0x03 (ADDRESS)
+        FIELD:
+            VERSION: 1
+            NAME: 'mode'
+            TYPE: 0x02 (UINT)
+            TYPE_SIZE: 1
+        FIELD:
+            VERSION: 1
+            NAME: 'flag'
+            TYPE: 0x04 (BOOL)
+        FIELD:
+            VERSION: 1
+            NAME: 'item'
+            TYPE: 0x00 (STRUCT)
+            STRUCT_NAME: 'Item'
+    STRUCT:
+        VERSION: 1
+        NAME: 'Item'
+        FIELD:
+            VERSION: 1
+            NAME: 'price'
+            TYPE: 0x02 (UINT)
+            TYPE_SIZE: 32
+        FIELD:
+            VERSION: 1
+            NAME: 'token'
+            TYPE: 0x03 (ADDRESS)
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e01c0102a800a600010101045465737402148000002c8000003c800000000000000000000000031f0004546573740001010014abababababababababababababababababababab0464000829a2241af62c0000000568656c6c6f01090001010001020001030005010203040500046553f10000020e4d00141111111111111111111111111111111111111111000101000101011900010500142222222222222222222222222222222222222222
+ETHEREUM APDU | Instruction: 0x1c (EIP712_STRUCT_IMPL) - P1: 0x01 (FIRST_CHUNK) - P2: 0x02 (V2_VALUES)
+Send an EIP-712 struct implementation
+    VERSION: 1
+    PRIMARY_TYPE: 'Test'
+    DERIVATION_PATH: 44'/60'/0'/0/0
+    DOMAIN:
+        LEAF: 54657374 ('Test')
+        LEAF: 01
+        LEAF: abababababababababababababababababababab
+    MESSAGE:
+        LEAF: 29a2241af62c0000
+        LEAF: 68656c6c6f ('hello')
+        SEQ:
+            LEAF: 01
+            LEAF: 02
+            LEAF: 03
+        LEAF: 0102030405
+        LEAF: 6553f100
+        LEAF: 0e4d
+        LEAF: 1111111111111111111111111111111111111111
+        LEAF: 01
+        LEAF: 01
+        SEQ:
+            LEAF: 05
+            LEAF: 2222222222222222222222222222222222222222 ('""""""""""""""""""""')
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> b0060b00a101010102010211040000000212010013020002140101160400000000200863616c6c646174613002000831010b32012133210381c0821e2a14ac2546fb0b9852f37ca2789d7d76483d79217fb36f51dce1e7b43401013501051546304402205305bdddad0284a2eac2a9be4cef6604ae9415c5f46883448f5f6325026234a3022001ed743bcf33cceb070fdd73c3d3fcc2cee5ab30a5c3eb7d2a8d21c6f58d493f
+DEFAULT APDU | CLA: 0xb0, INS: 0x06 (PKI_CERTIFICATE)
+Load a PKI certificate, which signs the descriptors that follow
+    Key usage: 0x0b (CALLDATA)
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+The device accepts or refuses the certificate
+SUCCESS
+========================================================================================================================
+=> e0260102bf00bd0001010b2012c8a1e759188d63eb459bdb8b380daa2a4a5e825df2ddb914a8b83f4bb8893d0c20d966569de3ff3f20d4400e724b400e62a9c4b731a181fcb2197a8183b169dc3d04209412bc845889244f11b84ec9f520fdaa6eb1bee3a115101921c3866eb9d042cb050953656e64206d61696c81ff46304402201743eeb10389aebaefed6fb623f9f052ce8c16e1b530c7697446d488a2dafc890220564db3e66c14041af18dc154a8105bdf09f1645bfba1cb78b075bcec12c84f25
+ETHEREUM APDU | Instruction: 0x26 (PROVIDE_OPERATION_INFO) - P1: 0x01 (FIRST_CHUNK) - P2: 0x02 (EIP712_MESSAGE)
+Provide the information of an operation
+    VERSION: 1
+    DOMAIN_SEPARATOR: 12c8a1e759188d63eb459bdb8b380daa2a4a5e825df2ddb914a8b83f4bb8893d
+    PRIMARY_TYPE_HASH: d966569de3ff3f20d4400e724b400e62a9c4b731a181fcb2197a8183b169dc3d
+    FIELDS_HASH: 9412bc845889244f11b84ec9f520fdaa6eb1bee3a115101921c3866eb9d042cb
+    OPERATION_TYPE: 'Send mail'
+    SIGNATURE: 304402201743eeb10389aebaefed6fb623f9f052ce8c16e1b530c7697446d488a2dafc890220564db3e66c14041af18dc154a8105bdf09f1645bfba1cb78b075bcec12c84f25
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e028010224002200010101054c6162656c0201000313000101010e0001010101080306000101010101
+ETHEREUM APDU | Instruction: 0x28 (PROVIDE_OPERATION_FIELD_DESC) - P1: 0x01 (FIRST_CHUNK) - P2: 0x02 (EIP712_MESSAGE)
+Provide the description of a field of an operation
+    VERSION: 1
+    NAME: 'Label'
+    PARAM_TYPE: 0x00 (RAW)
+    PARAM:
+        VERSION: 1
+        VALUE:
+            VERSION: 1
+            TYPE_FAMILY: 0x08 (STRING)
+            PATH:
+                VERSION: 1
+                STRUCT_FIELD: 1
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e02801022800260001010106416d6f756e74020101031600010101110001010101010201200306000101010100
+ETHEREUM APDU | Instruction: 0x28 (PROVIDE_OPERATION_FIELD_DESC) - P1: 0x01 (FIRST_CHUNK) - P2: 0x02 (EIP712_MESSAGE)
+Provide the description of a field of an operation
+    VERSION: 1
+    NAME: 'Amount'
+    PARAM_TYPE: 0x01 (AMOUNT)
+    PARAM:
+        VERSION: 1
+        VALUE:
+            VERSION: 1
+            TYPE_FAMILY: 0x01 (UINT)
+            TYPE_SIZE: 32
+            PATH:
+                VERSION: 1
+                STRUCT_FIELD: 0
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e0280102260024000101010249640201000318000101011300010101010102010103080001010101020200
+ETHEREUM APDU | Instruction: 0x28 (PROVIDE_OPERATION_FIELD_DESC) - P1: 0x01 (FIRST_CHUNK) - P2: 0x02 (EIP712_MESSAGE)
+Provide the description of a field of an operation
+    VERSION: 1
+    NAME: 'Id'
+    PARAM_TYPE: 0x00 (RAW)
+    PARAM:
+        VERSION: 1
+        VALUE:
+            VERSION: 1
+            TYPE_FAMILY: 0x01 (UINT)
+            TYPE_SIZE: 1
+            PATH:
+                VERSION: 1
+                STRUCT_FIELD: 2
+                ARRAY_SLICE: (empty)
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e02801022d002b00010101045461696c020100031d0001010118000101010107031000010101010303080102000102020003
+ETHEREUM APDU | Instruction: 0x28 (PROVIDE_OPERATION_FIELD_DESC) - P1: 0x01 (FIRST_CHUNK) - P2: 0x02 (EIP712_MESSAGE)
+Provide the description of a field of an operation
+    VERSION: 1
+    NAME: 'Tail'
+    PARAM_TYPE: 0x00 (RAW)
+    PARAM:
+        VERSION: 1
+        VALUE:
+            VERSION: 1
+            TYPE_FAMILY: 0x07 (BYTES)
+            PATH:
+                VERSION: 1
+                STRUCT_FIELD: 3
+                LEAF_SLICE:
+                    START: 1
+                    END: 3
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e02801022500230001010108436f6e74726163740201000311000101010c000101010105020114040101
+ETHEREUM APDU | Instruction: 0x28 (PROVIDE_OPERATION_FIELD_DESC) - P1: 0x01 (FIRST_CHUNK) - P2: 0x02 (EIP712_MESSAGE)
+Provide the description of a field of an operation
+    VERSION: 1
+    NAME: 'Contract'
+    PARAM_TYPE: 0x00 (RAW)
+    PARAM:
+        VERSION: 1
+        VALUE:
+            VERSION: 1
+            TYPE_FAMILY: 0x05 (ADDRESS)
+            TYPE_SIZE: 20
+            CONTAINER_PATH: 0x01 (TO)
+------------------------------------------------------------------------------------------------------------------------
+<= 9000
+SUCCESS
+========================================================================================================================
+=> e00c000200
+ETHEREUM APDU | Instruction: 0x0c (SIGN_EIP_712_MESSAGE) - P1: 0x00 - P2: 0x02 (V2)
+Sign an EIP-712 typed data message
+------------------------------------------------------------------------------------------------------------------------
+<= 1bed06e4e84fdc50143a9eea42067af758b20e76bf5aae7de20a8b4df9bda3a0cc4d4650443661cb6b59ac5b74f0d6d54f92294885fed6dd464939032d5941013a9000
+SUCCESS
+    V: 0x1b
+    R: ed06e4e84fdc50143a9eea42067af758b20e76bf5aae7de20a8b4df9bda3a0cc
+    S: 4d4650443661cb6b59ac5b74f0d6d54f92294885fed6dd464939032d5941013a
+========================================================================================================================
+=> e002000015058000002c8000003c800000000000000000000000
+ETHEREUM APDU | Instruction: 0x02 (GET_PUBLIC_KEY) - P1: 0x00 (RETURN_ADDRESS) - P2: 0x00 (NO_CHAIN_CODE)
+Get the public key and the address of a derivation path
+    Derivation path: 44'/60'/0'/0/0
+------------------------------------------------------------------------------------------------------------------------
+<= 4104ef5b152e3f15eb0c50c9916161c2309e54bd87b9adce722d69716bcdef85f547678e15ab40a78919c7284e67a17ee9a96e8b9886b60f767d93023bac8dbc16e428446164373739313044624446644537363466433231464344344537344437316242414341364438449000
+SUCCESS
+    Public key: 04ef5b152e3f15eb0c50c9916161c2309e54bd87b9adce722d69716bcdef85f547678e15ab40a78919c7284e67a17ee9a96e8b9886b60f767d93023bac8dbc16e4
+    Address: 0xDad77910DbDFdE764fC21FCD4E74D71bBACA6D8D
+=============================================
+Finished.
