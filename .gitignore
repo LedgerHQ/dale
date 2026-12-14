@@ -10,3 +10,4 @@ build/
 site/dale
 site/manifest.txt
 site/requirements.txt
+site/CHANGELOG.md

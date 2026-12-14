@@ -15,10 +15,20 @@
         #status { color: #888; margin-top: 5px; }
         input[type="file"] { color: #d4d4d4; }
         .apps .separator { color: #888; margin-right: 15px; }
+        #version { color: #888; font-size: 16px; font-weight: normal; margin-left: 10px; }
+        #changelogToggle { color: #569cd6; font-size: 14px; font-weight: normal; margin-left: 15px; text-decoration: none; }
+        #changelogToggle:hover { text-decoration: underline; }
+        #changelog { background: #252526; border: 1px solid #555; padding: 0 15px; max-height: 400px; overflow-y: auto; font-size: 13px; }
+        #changelog h3 { color: #569cd6; margin: 15px 0 5px; }
+        #changelog h4 { color: #9cdcfe; margin: 10px 0 5px; }
+        #changelog ul { margin: 0; padding-left: 20px; }
+        #changelog code { background: #333; padding: 0 3px; }
+        #changelog a { color: #569cd6; }
     </style>
 </head>
 <body>
-    <h1>DALE</h1>
+    <h1>DALE<span id="version"></span><a href="#" id="changelogToggle" aria-expanded="false" hidden>&#9656; changelog</a></h1>
+    <div id="changelog" hidden></div>
     <p>Paste APDUs or upload a file (raw APDU or Ledger Live JSON log)</p>
 
     <input type="file" id="fileInput" accept=".txt,.json,.log">
@@ -150,6 +160,75 @@ main_web(_dale_input, reverse=_dale_reverse, apps=_dale_apps)
         }
 
         document.getElementById("decodeBtn").addEventListener("click", decode);
+
+        // Escape the text, then format the inline code and the http(s) links
+        function renderInline(text) {
+            const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+            return escaped
+                .replace(/`([^`]+)`/g, "<code>$1</code>")
+                .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+        }
+
+        // Render the Markdown subset of CHANGELOG.md: ## and ### headings, - lists and paragraphs.
+        // The "# Changelog" title is skipped: the toggle names the panel.
+        function renderChangelog(markdown) {
+            let html = "";
+            let list = false;
+            let paragraph = [];
+            const flush = () => {
+                if (paragraph.length) html += "<p>" + renderInline(paragraph.join(" ")) + "</p>";
+                paragraph = [];
+                if (list) html += "</ul>";
+                list = false;
+            };
+            for (const raw of markdown.split("\n")) {
+                const line = raw.trim();
+                if (line.startsWith("# ")) {
+                    flush();
+                } else if (line.startsWith("## ")) {
+                    flush();
+                    html += "<h3>" + renderInline(line.slice(3)) + "</h3>";
+                } else if (line.startsWith("### ")) {
+                    flush();
+                    html += "<h4>" + renderInline(line.slice(4)) + "</h4>";
+                } else if (line.startsWith("- ")) {
+                    if (paragraph.length) flush();
+                    if (!list) html += "<ul>";
+                    list = true;
+                    html += "<li>" + renderInline(line.slice(2)) + "</li>";
+                } else if (line) {
+                    if (list) flush();
+                    paragraph.push(line);
+                } else {
+                    flush();
+                }
+            }
+            flush();
+            return html;
+        }
+
+        // The version is the first released version of the changelog: "## [x.y.z]", not "## [Unreleased]"
+        async function loadChangelog() {
+            const resp = await fetch("CHANGELOG.md?v=" + Date.now());
+            if (!resp.ok) throw new Error(`Failed to fetch CHANGELOG.md: ${resp.status}`);
+            const markdown = await resp.text();
+            const match = markdown.match(/^## \[(\d[^\]]*)\]/m);
+            if (match) document.getElementById("version").textContent = "v" + match[1];
+            document.getElementById("changelog").innerHTML = renderChangelog(markdown);
+            document.getElementById("changelogToggle").hidden = false;
+        }
+
+        document.getElementById("changelogToggle").addEventListener("click", (e) => {
+            e.preventDefault();
+            const toggle = e.currentTarget;
+            const panel = document.getElementById("changelog");
+            panel.hidden = !panel.hidden;
+            toggle.setAttribute("aria-expanded", String(!panel.hidden));
+            toggle.innerHTML = (panel.hidden ? "&#9656;" : "&#9662;") + " changelog";
+        });
+
+        // The page works without the changelog: log the error only
+        loadChangelog().catch(e => console.error(e));
 
         // At most one coin application: ticking one unticks the others
         for (const box of document.querySelectorAll("input.coin-app")) {
