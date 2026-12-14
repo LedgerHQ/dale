@@ -143,6 +143,7 @@ detection does not run then. `--reverse auto` is the default. The web version ha
 ## Web version
 
 https://ledgerhq.github.io/dale/ runs DALE in the browser with [Pyodide](https://pyodide.org), without a server.
+Uploading a file decodes it at once. For pasted text, or after a change to the options, click Decode.
 The `Deploy DALE web to GitHub Pages` workflow deploys it on each push to `master`.
 
 To test it locally, run the following commands, then open http://localhost:8000:
