@@ -3,7 +3,7 @@
 import logging
 from argparse import ArgumentParser, RawTextHelpFormatter
 from pathlib import Path
-from typing import Callable, Dict, Iterable, List, Optional
+from typing import Any, Callable, Dict, Iterable, List, Optional
 
 from dale.base import Factory
 from dale.ethereum import EthereumFactory
@@ -12,6 +12,7 @@ from dale.default_apdus import DefaultAPDUsFactory
 from dale.solana import SolanaFactory
 from dale.ledger_live_logs import extract_apdus, parse_logs
 from dale.legacy_ledger_live_logs import extract_legacy_apdus
+from dale.log_order import is_newest_first_apdu_text, is_newest_first_ledger_live_logs
 from dale.parser import DefaultAPDUParser
 
 
@@ -21,6 +22,9 @@ APPS = ("exchange", "solana", "ethereum")
 COIN_APPS = ("solana", "ethereum")
 # The CLI value that loads all the applications, without the limit of one coin application. It is the CLI default.
 ALL = "all"
+# The values of --reverse and the reverse argument of the processing functions: auto detects the order of the APDUs
+# (None), on reads them bottom to top (True), off top to bottom (False)
+REVERSE_CHOICES: Dict[str, Optional[bool]] = {"auto": None, "on": True, "off": False}
 APP_FACTORIES: Dict[str, Callable[[], Factory]] = {
     "exchange": ExchangeFactory,
     "solana": SolanaFactory,
@@ -63,8 +67,12 @@ def init_parser() -> ArgumentParser:
     parser.add_argument("apdu_file", metavar="APDU_FILE",
                         help="The file containing the list of APDUs",
                         type=Path)
-    parser.add_argument("--reverse", action="store_true",
-                        help="Read APDU file in reverse order (bottom to top)")
+    parser.add_argument("--reverse", choices=tuple(REVERSE_CHOICES), default="auto",
+                        help="Order of the APDUs of the file.\n"
+                             "on: read it in reverse order (bottom to top).\n"
+                             "off: read it in file order (top to bottom).\n"
+                             "auto: detect logs recorded newest first, and read them bottom to top.\n"
+                             "Default: auto. With on or off the detection does not run")
     parser.add_argument("--app", action="append", choices=APPS + (ALL,),
                         help="Application to decode. Repeat it to select several, with at most one of "
                              f"{', '.join(COIN_APPS)}.\n"
@@ -72,13 +80,17 @@ def init_parser() -> ArgumentParser:
     return parser
 
 
-# Return the APDU lines of a Ledger Live log, or None if the input is not a Ledger Live log.
-# The parsing is a copy of the Ledger Live LogsViewer, see ledger_live_logs.py.
-def _extract_apdus_from_ledger_live_logs(text: str) -> Optional[list[str]]:
+# Return the parsed Ledger Live log, or None if the input is not a Ledger Live log.
+def _parse_ledger_live_logs(text: str) -> Optional[list[dict[str, Any]]]:
     try:
-        logs = parse_logs(text)
+        return parse_logs(text)
     except ValueError:
         return None
+
+
+# Return the APDU lines of a Ledger Live log, in the order of the log.
+# The parsing is a copy of the Ledger Live LogsViewer, see ledger_live_logs.py.
+def _extract_apdus(logs: list[dict[str, Any]]) -> list[str]:
     apdus = extract_apdus(logs).splitlines()
     if not apdus:
         # Mid-2025 logs, which the LogsViewer no longer reads. Only tried when the LogsViewer code finds no APDU, so it
@@ -87,16 +99,45 @@ def _extract_apdus_from_ledger_live_logs(text: str) -> Optional[list[str]]:
     return apdus
 
 
+# Return the APDU lines of a Ledger Live log, or None if the input is not a Ledger Live log. The order is the one of the
+# log, newest first for the logs recorded that way.
+def _extract_apdus_from_ledger_live_logs(text: str) -> Optional[list[str]]:
+    logs = _parse_ledger_live_logs(text)
+    return None if logs is None else _extract_apdus(logs)
+
+
+# The user choice wins: reverse True or False is used as it is, and the detection does not run.
+# reverse None: the detection decides.
+def _resolve_reverse(reverse: Optional[bool], is_newest_first: Callable[[], bool]) -> bool:
+    if reverse is not None:
+        return reverse
+    detected = is_newest_first()
+    if detected:
+        logging.info("The APDUs are recorded newest first: reading them bottom to top (use --reverse off to disable)")
+    return detected
+
+
+# Return the APDU lines of a Ledger Live log in the order to read them, or None if the input is not a Ledger Live log.
+def _read_ledger_live_apdus(text: str, reverse: Optional[bool]) -> Optional[list[str]]:
+    logs = _parse_ledger_live_logs(text)
+    if logs is None:
+        return None
+    apdus = _extract_apdus(logs)
+    if _resolve_reverse(reverse, lambda: is_newest_first_ledger_live_logs(logs)):
+        apdus.reverse()
+    return apdus
+
+
 # Core processing: takes raw file content as text, returns the decoded APDU output as a string
 # apps: the selected applications. None: all the applications.
-def process_text(text: str, reverse: bool = False, apps: Optional[Iterable[str]] = None) -> str:
+# reverse: True reads the APDUs bottom to top, False top to bottom. None: detected from the input (--reverse auto).
+def process_text(text: str, reverse: Optional[bool] = None, apps: Optional[Iterable[str]] = None) -> str:
     factories = build_factories(apps)
-    apdus = _extract_apdus_from_ledger_live_logs(text)
+    apdus = _read_ledger_live_apdus(text, reverse)
     if apdus is None:
         apdus = text.splitlines(keepends=True)
-
-    if reverse:
-        apdus.reverse()
+        if _resolve_reverse(reverse, lambda: is_newest_first_apdu_text(apdus)):
+            apdus.reverse()
 
     with DefaultAPDUParser(factories) as apdu_parser:
         for apdu in apdus:
@@ -132,22 +173,21 @@ def main():
     with apdu_file.open("r", encoding="utf8") as f:
         text = f.read()
 
-    print(process_text(text, reverse=args.reverse, apps=apps))
+    print(process_text(text, reverse=REVERSE_CHOICES[args.reverse], apps=apps))
 
 
 # Return extracted APDU lines if input is a Ledger Live log, empty string otherwise (for web intermediate display)
-def extract_apdus_web(text: str, reverse: bool = False) -> str:
-    apdus = _extract_apdus_from_ledger_live_logs(text)
+# reverse: True, False or None (detected), as in process_text
+def extract_apdus_web(text: str, reverse: Optional[bool] = None) -> str:
+    apdus = _read_ledger_live_apdus(text, reverse)
     if apdus is None:
         return ''
-    if reverse:
-        apdus.reverse()
     return '\n'.join(apdus)
 
 
 # Entry point for the web version (called from Pyodide in index.html)
 # apps: the selected applications, comma separated. Empty means none, which is the default of the web version.
-def main_web(text: str, reverse: bool = False, apps: str = "") -> str:
+def main_web(text: str, reverse: Optional[bool] = None, apps: str = "") -> str:
     return process_text(text, reverse=reverse, apps=[app.strip() for app in apps.split(",") if app.strip()])
 
 

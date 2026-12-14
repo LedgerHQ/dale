@@ -15,11 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Application selection: `--app` on the command line, checkboxes in the web version
 - Smart application selection: after an application opening or a START_SIGNING_TRANSACTION, the decoder of the application that runs is tried first
 - Test vectors recorded from the app-exchange, app-solana and app-ethereum tests
+- The logs recorded newest first (Ledger Live mobile logs, APDU files that start with a response and end with a command) are detected and read bottom to top
 
 ### Changed
 
 - Stronger parsing of the Ledger Wallet logs
 - Stronger APDU decoding
+- `--reverse` now takes a value: `on` (bottom to top), `off` (top to bottom) or `auto` (default, detects the logs recorded newest first). `--reverse` without a value is no longer accepted: use `--reverse on`. The web version has a "Parsing order" choice, with three checkboxes: Auto detect (default), Top to bottom and Bottom to top. A forced order disables the detection
 
 ### Fixed
 

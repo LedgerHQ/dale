@@ -20,7 +20,7 @@ Once installed, you should now have a `dale` command:
 
 ```
 $ dale -h
-usage: dale [-h] [--reverse] [--app {exchange,solana,ethereum,all}] APDU_FILE
+usage: dale [-h] [--reverse {auto,on,off}] [--app {exchange,solana,ethereum,all}] APDU_FILE
 
 Explicit logging of a list of APDUs
 
@@ -29,7 +29,12 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
-  --reverse             Read APDU file in reverse order (bottom to top)
+  --reverse {auto,on,off}
+                        Order of the APDUs of the file.
+                        on: read it in reverse order (bottom to top).
+                        off: read it in file order (top to bottom).
+                        auto: detect logs recorded newest first, and read them bottom to top.
+                        Default: auto. With on or off the detection does not run
   --app {exchange,solana,ethereum,all}
                         Application to decode. Repeat it to select several, with at most one of solana, ethereum.
                         Default: all, every application
@@ -124,9 +129,17 @@ The extraction is a copy of the [Ledger Live LogsViewer](https://live.ledger.too
 
 ### Reversed logs
 
-Warning: sometimes Ledger Live does not record the APDU logs in the correct order.
+Sometimes Ledger Live does not record the APDU logs in the correct order.
 For example, Ledger Live mobile logs are stored newest first.
-If you encounter errors using DALE while decoding logs you may try to use the `--reverse` command line option.
+
+By default DALE detects these logs and reads them bottom to top (it prints a line on the standard error output when it
+does). The detection is conservative: when the order is not clear, the log is read as it is.
+- APDU files: the first APDU line is a response (`<=`) and the last one is a command (`=>`). Comments and empty lines
+  are ignored.
+- Ledger Live logs: the time of the entries goes back in time, for nearly all the entries.
+
+The detection can be wrong. Force the order with `--reverse on` (bottom to top) or `--reverse off` (top to bottom): the
+detection does not run then. `--reverse auto` is the default. The web version has the same choice, "Parsing order", with three boxes: "Auto detect" (ticked by default), "Top to bottom" and "Bottom to top".
 
 ## Web version
 

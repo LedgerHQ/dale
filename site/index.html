@@ -40,7 +40,10 @@
         <label><input type="checkbox" class="app coin-app" value="ethereum"> Ethereum</label>
     </div>
     <div class="controls">
-        <label><input type="checkbox" id="reverse"> Reverse order</label>
+        Parsing order:
+        <label><input type="checkbox" class="order" value="None" checked> Auto detect</label>
+        <label><input type="checkbox" class="order" value="False"> Top to bottom</label>
+        <label><input type="checkbox" class="order" value="True"> Bottom to top</label>
         <button id="decodeBtn" disabled>Loading Pyodide...</button>
     </div>
 
@@ -119,7 +122,8 @@ os.environ["PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION"] = "python"
                 return;
             }
 
-            const reverse = document.getElementById("reverse").checked;
+            // The reverse argument of dale.logger: None detects the order, True and False force it
+            const reverse = document.querySelector("input.order:checked").value;
             const apps = [...document.querySelectorAll("input.app:checked")].map(box => box.value).join(",");
             const output = document.getElementById("output");
 
@@ -128,10 +132,9 @@ os.environ["PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION"] = "python"
 
             try {
                 pyodide.globals.set("_dale_input", input);
-                pyodide.globals.set("_dale_reverse", reverse);
                 const extracted = pyodide.runPython(`
 from dale.logger import extract_apdus_web
-extract_apdus_web(_dale_input, reverse=_dale_reverse)
+extract_apdus_web(_dale_input, reverse=${reverse})
 `);
                 if (extracted) {
                     apduBox.value = extracted;
@@ -147,11 +150,10 @@ extract_apdus_web(_dale_input, reverse=_dale_reverse)
 
             try {
                 pyodide.globals.set("_dale_input", input);
-                pyodide.globals.set("_dale_reverse", reverse);
                 pyodide.globals.set("_dale_apps", apps);
                 const result = pyodide.runPython(`
 from dale.logger import main_web
-main_web(_dale_input, reverse=_dale_reverse, apps=_dale_apps)
+main_web(_dale_input, reverse=${reverse}, apps=_dale_apps)
 `);
                 output.textContent = result;
             } catch (e) {
@@ -160,6 +162,16 @@ main_web(_dale_input, reverse=_dale_reverse, apps=_dale_apps)
         }
 
         document.getElementById("decodeBtn").addEventListener("click", decode);
+
+        // The order boxes work as a choice of one: ticking a box unticks the others, and Auto comes back if none is ticked
+        const orderBoxes = [...document.querySelectorAll("input.order")];
+        orderBoxes.forEach(box => box.addEventListener("change", () => {
+            if (box.checked) {
+                orderBoxes.filter(other => other !== box).forEach(other => { other.checked = false; });
+            } else {
+                orderBoxes[0].checked = true;
+            }
+        }));
 
         // Escape the text, then format the inline code and the http(s) links
         function renderInline(text) {
