@@ -51,10 +51,9 @@ the APDUs:
 You can select Exchange, and at most one of Solana and Ethereum (for a swap, select Exchange and the application of the
 swapped coin).
 
-The defaults are different:
-- Command line: `all`, every application. Then an APDU that several applications can take goes to the first one in
-  this order: Exchange, Solana, Ethereum.
-- Web version: no application. Tick the applications before you decode.
+The default is all the applications: `all` on the command line, the All checkbox in the web version. Then an APDU that
+several applications can take goes to the first one in this order: Exchange, Solana, Ethereum. In the web version,
+tick an application to untick All, and untick all the applications to get All again.
 
 The APDUs of the applications that are not selected print raw. The OS APDUs (`CLA B0` and the application opening) are
 always decoded.

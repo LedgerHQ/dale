@@ -186,9 +186,15 @@ def extract_apdus_web(text: str, reverse: Optional[bool] = None) -> str:
 
 
 # Entry point for the web version (called from Pyodide in index.html)
-# apps: the selected applications, comma separated. Empty means none, which is the default of the web version.
-def main_web(text: str, reverse: Optional[bool] = None, apps: str = "") -> str:
-    return process_text(text, reverse=reverse, apps=[app.strip() for app in apps.split(",") if app.strip()])
+# apps: the selected applications, comma separated. "all", the default, is every application, as --app all.
+# Empty means none.
+def main_web(text: str, reverse: Optional[bool] = None, apps: str = ALL) -> str:
+    selected = [app.strip() for app in apps.split(",") if app.strip()]
+    if ALL in selected:
+        if len(selected) > 1:
+            raise ValueError(f"{ALL} cannot be combined with another application")
+        return process_text(text, reverse=reverse, apps=None)
+    return process_text(text, reverse=reverse, apps=selected)
 
 
 if __name__ == '__main__':

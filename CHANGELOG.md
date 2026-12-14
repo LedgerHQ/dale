@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stronger parsing of the Ledger Wallet logs
 - Stronger APDU decoding
 - `--reverse` now takes a value: `on` (bottom to top), `off` (top to bottom) or `auto` (default, detects the logs recorded newest first). `--reverse` without a value is no longer accepted: use `--reverse on`. The web version has a "Parsing order" choice, with three checkboxes: Auto detect (default), Top to bottom and Bottom to top. A forced order disables the detection
+- Web version: the default application selection is All, every application, as on the command line. An All checkbox comes before the applications: ticking an application unticks it, and it comes back when no application is ticked
 
 ### Fixed
 

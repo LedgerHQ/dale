@@ -64,9 +64,12 @@ def test_check_apps_accepts_duplicates():
 
 def test_main_web_apps():
     assert main_web(SWAP_TEXT, apps="exchange,solana") == process_text(SWAP_TEXT, apps=("exchange", "solana"))
-    # The web default is no application
-    assert main_web(SWAP_TEXT) == process_text(SWAP_TEXT, apps=())
+    # The web default is all the applications, as the CLI one
+    assert main_web(SWAP_TEXT) == process_text(SWAP_TEXT, apps=None)
+    assert main_web(SOLANA_TEXT, apps="all") == process_text(SOLANA_TEXT, apps=None)
     assert main_web(SOLANA_TEXT, apps="") == process_text(SOLANA_TEXT, apps=())
+    with pytest.raises(ValueError):
+        main_web(SOLANA_TEXT, apps="all,solana")
 
 
 def test_cli_app_option():

@@ -33,6 +33,8 @@
 
     <input type="file" id="fileInput" accept=".txt,.json,.log">
     <div class="controls apps">
+        <label><input type="checkbox" class="app-all" value="all" checked> All</label>
+        <span class="separator">||</span>
         <label><input type="checkbox" class="app" value="exchange"> Exchange</label>
         <span class="separator">||</span>
         <label><input type="checkbox" class="app coin-app" value="solana"> Solana</label>
@@ -124,7 +126,10 @@ os.environ["PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION"] = "python"
 
             // The reverse argument of dale.logger: None detects the order, True and False force it
             const reverse = document.querySelector("input.order:checked").value;
-            const apps = [...document.querySelectorAll("input.app:checked")].map(box => box.value).join(",");
+            // "all" when the All box is ticked, else the ticked applications
+            const apps = document.querySelector("input.app-all").checked
+                ? "all"
+                : [...document.querySelectorAll("input.app:checked")].map(box => box.value).join(",");
             const output = document.getElementById("output");
 
             const apduBoxContainer = document.getElementById("apduBoxContainer");
@@ -242,12 +247,27 @@ main_web(_dale_input, reverse=${reverse}, apps=_dale_apps)
         // The page works without the changelog: log the error only
         loadChangelog().catch(e => console.error(e));
 
-        // At most one coin application: ticking one unticks the others
-        for (const box of document.querySelectorAll("input.coin-app")) {
+        // All and the applications: ticking All unticks the applications, ticking an application unticks All, and
+        // All comes back if no box is ticked. At most one coin application: ticking one unticks the others.
+        const allAppsBox = document.querySelector("input.app-all");
+        const appBoxes = [...document.querySelectorAll("input.app")];
+        allAppsBox.addEventListener("change", () => {
+            if (allAppsBox.checked) {
+                appBoxes.forEach(box => { box.checked = false; });
+            } else {
+                allAppsBox.checked = true;
+            }
+        });
+        for (const box of appBoxes) {
             box.addEventListener("change", () => {
-                if (!box.checked) return;
-                for (const other of document.querySelectorAll("input.coin-app")) {
-                    if (other !== box) other.checked = false;
+                if (box.checked) {
+                    allAppsBox.checked = false;
+                    if (box.classList.contains("coin-app")) {
+                        appBoxes.filter(other => other !== box && other.classList.contains("coin-app"))
+                            .forEach(other => { other.checked = false; });
+                    }
+                } else if (!appBoxes.some(other => other.checked)) {
+                    allAppsBox.checked = true;
                 }
             });
         }
