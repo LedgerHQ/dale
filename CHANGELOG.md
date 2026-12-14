@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stronger parsing of the Ledger Wallet logs
 - Stronger APDU decoding
 
+### Fixed
+
+- Web version: loading a log file clears the decoded output and the extracted APDUs of the previous log
+- Web version: picking the same file again reloads it
+
 ## [0.0.1]
 
 ### Added

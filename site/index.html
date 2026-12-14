@@ -240,15 +240,20 @@ main_web(_dale_input, reverse=_dale_reverse, apps=_dale_apps)
             });
         }
 
-        // File upload fills the textarea
+        // File upload fills the textarea and clears the results of the previous log
         document.getElementById("fileInput").addEventListener("change", (e) => {
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = () => {
                 document.getElementById("input").value = reader.result;
+                document.getElementById("output").textContent = "Waiting for input...";
+                document.getElementById("apduBox").value = "";
+                document.getElementById("apduBoxContainer").style.display = "none";
             };
             reader.readAsText(file);
+            // Without this, picking the same file again sends no "change" event
+            e.target.value = "";
         });
 
         initPyodide().catch(e => {
